@@ -25,7 +25,7 @@
 		<OpenTelemetryInstrumentationRuntimePackageVersion>1.17.0</OpenTelemetryInstrumentationRuntimePackageVersion>
 		<OpenTelemetryInstrumentationSqlClientPackageVersion>1.17.0</OpenTelemetryInstrumentationSqlClientPackageVersion>
 		<PollyVersion>8.6.5</PollyVersion>
-		<SerilogPackageVersion>4.3.0</SerilogPackageVersion>
+		<SerilogPackageVersion>4.4.1</SerilogPackageVersion>
 		<SerilogExtensionsLoggingPackageVersion>11.0.0</SerilogExtensionsLoggingPackageVersion>
 		<SerilogExtensionsHostingPackageVersion>11.0.0</SerilogExtensionsHostingPackageVersion>
 		<SerilogSinksConsole>6.1.1</SerilogSinksConsole>
