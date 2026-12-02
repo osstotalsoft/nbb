@@ -8,7 +8,6 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <!-- integration events handled only by the process manager bridges have no generated handler -->
     <NoWarn>$(NoWarn);MSG0005</NoWarn>
     <DockerComposeProjectPath>..\..\MicroServices\docker-compose.dcproj</DockerComposeProjectPath>

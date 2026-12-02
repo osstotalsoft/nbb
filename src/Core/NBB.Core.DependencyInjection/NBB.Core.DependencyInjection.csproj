@@ -1,7 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <Description>DI registration helpers: decorators (on top of Scrutor), single-implementation registration and start-time registration validation.</Description>
   </PropertyGroup>
 

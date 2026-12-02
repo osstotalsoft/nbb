@@ -37,7 +37,7 @@ The tenant is identified from the `TenantId` HTTP header (or the `tenantId` quer
 [`NBB.Todo.AppHost`](./NBB.Todo.AppHost) is an [Aspire](https://aspire.dev) AppHost that runs the migrations, the API and the worker together, with the Aspire dashboard for logs, traces and metrics.
 
 ### Prerequisites
-* [.NET 10 SDK](https://dotnet.microsoft.com/download)
+* [.NET 11 SDK](https://dotnet.microsoft.com/download)
 * [Aspire CLI](https://aspire.dev/get-started/install-cli/)
 * a SQL Server instance; the login must be able to create databases
 * a NATS server with JetStream enabled, with a stream whose subjects cover the sample topics (prefixed with `Messaging:Env`, which is `DEV` by default):

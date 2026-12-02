@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <Description>Mediator (source generated mediator) integration for the NBB process manager: dispatches Mediator notifications to process manager definitions.</Description>
   </PropertyGroup>
 
