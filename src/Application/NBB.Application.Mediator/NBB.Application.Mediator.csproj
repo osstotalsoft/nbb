@@ -6,7 +6,6 @@
 
   <ItemGroup>
     <PackageReference Include="Mediator.Abstractions" Version="$(MediatorPackageVersion)" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="$(MicrosoftExtensionsPackagesVersion)" />
   </ItemGroup>
 
   <ItemGroup>

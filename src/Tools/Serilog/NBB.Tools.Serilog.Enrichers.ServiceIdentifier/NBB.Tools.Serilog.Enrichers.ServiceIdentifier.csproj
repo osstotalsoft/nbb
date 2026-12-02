@@ -5,6 +5,5 @@
 
   <ItemGroup>
     <PackageReference Include="Serilog" Version="$(SerilogPackageVersion)" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="$(MicrosoftExtensionsPackagesVersion)" />
   </ItemGroup>
 </Project>

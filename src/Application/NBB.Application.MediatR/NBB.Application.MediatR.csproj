@@ -17,7 +17,6 @@
   
   <ItemGroup>
     <PackageReference Include="MediatR" Version="$(MediatRPackageVersion)" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="$(MicrosoftExtensionsPackagesVersion)" />
   </ItemGroup>
 
   <ItemGroup>
