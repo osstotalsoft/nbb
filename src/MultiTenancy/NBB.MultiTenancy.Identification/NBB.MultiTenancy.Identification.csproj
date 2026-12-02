@@ -1,8 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-  </PropertyGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\NBB.MultiTenancy.Abstractions\NBB.MultiTenancy.Abstractions.csproj" />
   </ItemGroup>

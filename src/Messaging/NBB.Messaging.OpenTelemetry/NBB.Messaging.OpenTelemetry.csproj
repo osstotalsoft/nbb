@@ -1,8 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-  </PropertyGroup>
-
   <ItemGroup>
 	<PackageReference Include="Scrutor" Version="$(ScrutorPackageVersion)" />
     <PackageReference Include="OpenTelemetry" Version="$(OpenTelemetryCorePackageVersion)" />

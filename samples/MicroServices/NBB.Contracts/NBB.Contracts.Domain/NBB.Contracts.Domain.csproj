@@ -7,9 +7,6 @@
     <SccLocalPath>SAK</SccLocalPath>
   </PropertyGroup>
 
-  <PropertyGroup>
-  </PropertyGroup>
-
   <ItemGroup>
     <PackageReference Include="Mediator.Abstractions" Version="$(MediatorPackageVersion)" />
   </ItemGroup>

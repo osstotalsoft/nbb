@@ -7,9 +7,6 @@
     <SccLocalPath>SAK</SccLocalPath>
   </PropertyGroup>
 
-  <PropertyGroup>
-  </PropertyGroup>
-
   <ItemGroup>
     <None Remove="NBB.Payments.PublishedLanguage.csproj.vspscc" />
   </ItemGroup>
