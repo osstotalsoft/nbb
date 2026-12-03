@@ -99,7 +99,6 @@
   <Folder Name="/src/Application/">
     <File Path="src/Application/README.md" />
     <Project Path="src/Application/NBB.Application.DataContracts.Schema/NBB.Application.DataContracts.Schema.csproj" />
-    <Project Path="src/Application/NBB.Application.DataContracts/NBB.Application.DataContracts.csproj" />
     <Project Path="src/Application/NBB.Application.Mediator.Effects/NBB.Application.Mediator.Effects.csproj" />
     <Project Path="src/Application/NBB.Application.Mediator.FSharp/NBB.Application.Mediator.FSharp.fsproj" />
     <Project Path="src/Application/NBB.Application.Mediator/NBB.Application.Mediator.csproj" />

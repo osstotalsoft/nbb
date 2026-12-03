@@ -27,7 +27,6 @@
       "src\\MultiTenancy\\NBB.MultiTenancy.Identification.Http\\NBB.MultiTenancy.Identification.Http.csproj",
       "src\\MultiTenancy\\NBB.MultiTenancy.Identification.Messaging\\NBB.MultiTenancy.Identification.Messaging.csproj",
       "src\\MultiTenancy\\NBB.MultiTenancy.Identification\\NBB.MultiTenancy.Identification.csproj",
-      "test\\UnitTests\\Application\\NBB.Application.DataContracts.Tests\\NBB.Application.DataContracts.Tests.csproj",
       "test\\UnitTests\\Application\\NBB.Application.Effects.Tests\\NBB.Application.Effects.Tests.csproj",
       "test\\UnitTests\\Application\\NBB.Application.Mediator.FSharp.Tests\\NBB.Application.Mediator.FSharp.Tests.fsproj",
       "test\\UnitTests\\Application\\NBB.Application.Mediator.Tests\\NBB.Application.Mediator.Tests.csproj",
