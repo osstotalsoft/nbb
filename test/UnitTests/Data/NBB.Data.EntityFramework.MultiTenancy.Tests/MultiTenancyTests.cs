@@ -63,7 +63,7 @@ namespace NBB.Data.EntityFramework.MultiTenancy.Tests
                 dbContext.Entry(testEntityOtherId).Property("TenantId").CurrentValue = Guid.NewGuid();
 
                 // act && assert
-                Exception ex = Assert.Throws<Exception>(() => uow.SaveChangesAsync().GetAwaiter().GetResult());
+                Exception ex = Assert.Throws<Exception>(() => uow.SaveChangesAsync(TestContext.Current.CancellationToken).GetAwaiter().GetResult());
             });
         }
 
@@ -147,7 +147,7 @@ namespace NBB.Data.EntityFramework.MultiTenancy.Tests
             dbContext.SimpleEntities.Add(testEntityOtherId);
 
             // act
-            var count = await dbContext.SaveChangesAsync();
+            var count = await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             // assert
             count.Should().Be(2);

@@ -21,7 +21,6 @@ mostly package references and a few registrations.
 No longer depending on MediatR: `NBB.Messaging.Host`, `NBB.Messaging.MultiTenancy`, `NBB.Messaging.BackwardCompatibility`,
 `NBB.Data.EventSourcing`, `NBB.ProcessManager.Definition`, `NBB.ProcessManager.Runtime`, `NBB.ProjectR`,
 `NBB.Application.DataContracts.Schema`, `NBB.Http.Effects`, `NBB.MultiTenancy.Identification.Messaging`.
-`NBB.Application.DataContracts` (legacy NBB 4 contracts) still depends on `MediatR.Contracts`.
 
 ## Staying on MediatR
 
@@ -32,12 +31,12 @@ No longer depending on MediatR: `NBB.Messaging.Host`, `NBB.Messaging.MultiTenanc
    * `EventSourcedRepository<T>` now requires an `IEventPublisher` (resolving it fails otherwise). To publish nothing in-process, register your own `IEventPublisher` implementation (after `AddMediatRIntegration()` when you call it: the last registration wins).
    * The NBB 4 topic resolution (`UseTopicResolutionBackwardCompatibility`) and the messaging `TenantMiddleware` require an `IContractKindClassifier`: without it the host fails at start (NBB 4 topics) or the `TenantMiddleware` cannot be activated.
 2. **Messaging host** - reference `NBB.Messaging.MediatR`. `FromMediatRHandled*()` and `UseMediatRMiddleware()` are unchanged.
-3. **Unit of work publishing** - `MediatorUowDecorator<>` is obsolete (removed in NBB 11). Replace it with:
+3. **Unit of work publishing** - `MediatorUowDecorator<>` was removed in NBB 11, together with the `NBB.Data.Abstractions` reference of `NBB.Application.MediatR` (reference `NBB.Data.Abstractions` directly). Replace it with:
    ```csharp
    services.AddMediatRIntegration();
    services.Decorate(typeof(IUow<>), typeof(EventPublishingUowDecorator<>)); // NBB.Data.Abstractions
    ```
-4. **Effects** - `AddMediatorEffects()` and `Mediator.Send/Publish` are obsolete aliases (removed in NBB 11) of `AddMediatREffects()` and `MediatorEff.Send/Publish`.
+4. **Effects** - use `AddMediatREffects()` and `MediatorEff.Send/Publish`; their obsolete aliases `AddMediatorEffects()` and `Mediator.Send/Publish` were removed in NBB 11.
    `NBB.Application.Mediator.Effects` has the same `MediatorEff.Send/Publish` API, so effect code only changes its `using` when moving to Mediator.
 5. **Process manager** - reference `NBB.ProcessManager.MediatR` and register the handlers after the process manager:
    ```csharp
@@ -121,5 +120,6 @@ Mediator share a contracts assembly, the contracts can implement both marker int
 `public record ContractValidated(...) : MediatR.INotification, Mediator.INotification;`.
 
 ## NBB 11
-The obsolete members will be removed: `MediatorUowDecorator<>` (and the `NBB.Data.Abstractions` reference of `NBB.Application.MediatR`),
-`AddMediatorEffects()` and the `Mediator` effects class of `NBB.Application.MediatR.Effects`.
+Removed: the obsolete `MediatorUowDecorator<>` (and the `NBB.Data.Abstractions` reference of `NBB.Application.MediatR`),
+`AddMediatorEffects()` and the `Mediator` effects class of `NBB.Application.MediatR.Effects`, and the `NBB.Application.DataContracts`
+package (NBB 4 compatibility contracts; the last published version keeps working for assemblies compiled against it).

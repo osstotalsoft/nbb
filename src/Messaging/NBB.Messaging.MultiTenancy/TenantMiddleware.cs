@@ -92,14 +92,14 @@ namespace NBB.Messaging.MultiTenancy
             var tenantId = await tenantIdentificationService.TryGetTenantIdAsync();
             if (!tenantId.HasValue)
             {
-                logger.LogDebug("Tenant could not be identified. Message {Topic} will be ignored.", topic);
+                logger.TenantNotIdentified(topic);
                 return null;
             }
 
             var tenant = await tenantRepository.TryGet(tenantId.Value, cancellationToken);
             if (tenant == null)
             {
-                logger.LogDebug("Tenant {Tenant} not found or not enabled. Message {Topic} will be ignored.", tenantId.Value, topic);
+                logger.TenantNotFound(tenantId.Value, topic);
                 return null;
             }
 

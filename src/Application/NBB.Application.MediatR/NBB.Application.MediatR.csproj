@@ -8,7 +8,6 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <Description>Data contracts for CQ(R)S applications.</Description>
   </PropertyGroup>
 
@@ -18,12 +17,10 @@
   
   <ItemGroup>
     <PackageReference Include="MediatR" Version="$(MediatRPackageVersion)" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="$(MicrosoftExtensionsPackagesVersion)" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\Core\NBB.Core.Abstractions\NBB.Core.Abstractions.csproj" />
-    <ProjectReference Include="..\..\Data\NBB.Data.Abstractions\NBB.Data.Abstractions.csproj" />
   </ItemGroup>
 
 </Project>

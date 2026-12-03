@@ -74,7 +74,7 @@ namespace NBB.Core.Configuration.Tests
 
             // Act
             File.WriteAllText("config/env.txt", @"JAEGER_DISABLED=true");
-            await Task.Delay(500);
+            await Task.Delay(500, TestContext.Current.CancellationToken);
             var after = configurationManager["JAEGER_DISABLED"];
 
             // Assert

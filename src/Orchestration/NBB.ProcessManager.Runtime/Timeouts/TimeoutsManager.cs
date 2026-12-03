@@ -18,7 +18,7 @@ namespace NBB.ProcessManager.Runtime.Timeouts
         static readonly TimeSpan MaxNextRetrievalDelay = TimeSpan.FromMinutes(1);
         static readonly TimeSpan NextRetrievalPollSleep = TimeSpan.FromMilliseconds(1000);
         readonly Func<DateTime> _currentTimeProvider;
-        readonly object _lockObject = new();
+        readonly Lock _lockObject = new();
         public DateTime NextRetrieval { get; private set; }
         DateTime _startSlice;
 

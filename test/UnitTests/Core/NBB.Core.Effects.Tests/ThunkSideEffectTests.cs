@@ -4,7 +4,6 @@
 using FluentAssertions;
 using System.Threading.Tasks;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace NBB.Core.Effects.Tests
 {
@@ -31,7 +30,7 @@ namespace NBB.Core.Effects.Tests
             });
             //Act
             sideEffectExecuted.Should().Be(false);
-            var actual = await interpreter.Interpret(eff);
+            var actual = await interpreter.Interpret(eff, TestContext.Current.CancellationToken);
 
             //Assert
             sideEffectExecuted.Should().Be(true);

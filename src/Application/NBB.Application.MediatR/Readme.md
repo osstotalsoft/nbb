@@ -29,6 +29,3 @@ It is used by the event sourced repositories (`NBB.Data.EventSourcing`) and by `
 services.Decorate(typeof(IUow<>), typeof(EventPublishingUowDecorator<>));
 ```
 
-## MediatorUowDecorator (obsolete)
-`MediatorUowDecorator<TEntity>` is obsolete and will be removed in NBB 11: use `EventPublishingUowDecorator<TEntity>` together with `AddMediatRIntegration()`.
-

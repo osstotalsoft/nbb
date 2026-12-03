@@ -37,8 +37,7 @@ namespace NBB.Messaging.InProcessMessaging.Internal
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex,
-                        "InProcessMessagingTopicSubscriber encountered an error when handling a message from topic {TopicName}.", topic);
+                    _logger.MessageHandlingFailed(ex, topic);
 
                     OnError?.Invoke(ex);
 
@@ -59,8 +58,7 @@ namespace NBB.Messaging.InProcessMessaging.Internal
             _storage.Enqueue(message, topic);
             stopWatch.Stop();
 
-            _logger.LogDebug("InProcess message published to topic {Topic} in {ElapsedMilliseconds} ms", topic,
-                stopWatch.ElapsedMilliseconds);
+            _logger.MessagePublished(topic, stopWatch.ElapsedMilliseconds);
 
             return Task.CompletedTask;
         }

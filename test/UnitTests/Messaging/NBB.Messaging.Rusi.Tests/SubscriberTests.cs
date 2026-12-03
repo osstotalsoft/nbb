@@ -31,12 +31,12 @@ namespace NBB.Messaging.Rusi.Tests
             var mockClientStream = Mock.Of<IClientStreamWriter<SubscribeRequest>>();
             var mockServerStream = Mock.Of<IAsyncStreamReader<ReceivedMessage>>(x => x.Current == msg);
             Mock.Get(mockServerStream)
-                .Setup(m => m.MoveNext(default))
+                .Setup(m => m.MoveNext(TestContext.Current.CancellationToken))
                 .Returns(() => Task.FromResult(msgCount-- > 0));
 
             var rusiClient = Mock.Of<Proto.V1.Rusi.RusiClient>();
             Mock.Get(rusiClient)
-                .Setup(m => m.Subscribe(null, null, default))
+                .Setup(m => m.Subscribe(null, null, TestContext.Current.CancellationToken))
                 .Returns(new AsyncDuplexStreamingCall<SubscribeRequest, ReceivedMessage>(mockClientStream,
                     mockServerStream,
                     Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { }));
@@ -48,12 +48,12 @@ namespace NBB.Messaging.Rusi.Tests
             var handler = Mock.Of<Func<TransportReceiveContext, Task>>();
 
             // Act
-            using var subscription = await subscriber.SubscribeAsync(topic, handler);
-            await Task.Delay(100); //TODO: use more reliable awaiting
+            using var subscription = await subscriber.SubscribeAsync(topic, handler, cancellationToken: TestContext.Current.CancellationToken);
+            await Task.Delay(100, TestContext.Current.CancellationToken); //TODO: use more reliable awaiting
 
             // Assert
             Mock.Get(rusiClient)
-                .Verify(x => x.Subscribe(null, null, default));
+                .Verify(x => x.Subscribe(null, null, TestContext.Current.CancellationToken));
 
             Mock.Get(mockClientStream)
                 .Verify(x => x.WriteAsync(

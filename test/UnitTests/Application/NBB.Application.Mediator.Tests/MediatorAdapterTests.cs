@@ -29,7 +29,7 @@ namespace NBB.Application.Mediator.Tests
             var sut = scope.ServiceProvider.GetRequiredService<IEventPublisher>();
 
             //Act
-            await sut.PublishAsync([new SomethingHappened(1), new PlainEvent(), new SomethingHappened(2)]);
+            await sut.PublishAsync([new SomethingHappened(1), new PlainEvent(), new SomethingHappened(2)], TestContext.Current.CancellationToken);
 
             //Assert
             sut.Should().BeOfType<MediatorEventPublisher>();
@@ -48,7 +48,7 @@ namespace NBB.Application.Mediator.Tests
             var sut = new EventPublishingUowDecorator<IEventedEntity>(inner.Object, scope.ServiceProvider.GetRequiredService<IEventPublisher>());
 
             //Act
-            await sut.SaveChangesAsync();
+            await sut.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             //Assert
             sp.GetRequiredService<Probe>().Events.Should().Equal(7);
@@ -64,12 +64,12 @@ namespace NBB.Application.Mediator.Tests
             var probe = sp.GetRequiredService<Probe>();
 
             //Act
-            var requestResult = await interpreter.Interpret(MediatorEff.Send(new GetValue(1)));
-            var commandResult = await interpreter.Interpret(MediatorEff.Send(new CreateValue(2)));
-            var queryResult = await interpreter.Interpret(MediatorEff.Send(new QueryValue(3)));
-            await interpreter.Interpret(MediatorEff.Send(new DoRequest(4)));
-            await interpreter.Interpret(MediatorEff.Send(new DoCommand(5)));
-            await interpreter.Interpret(MediatorEff.Publish(new SomethingHappened(6)));
+            var requestResult = await interpreter.Interpret(MediatorEff.Send(new GetValue(1)), TestContext.Current.CancellationToken);
+            var commandResult = await interpreter.Interpret(MediatorEff.Send(new CreateValue(2)), TestContext.Current.CancellationToken);
+            var queryResult = await interpreter.Interpret(MediatorEff.Send(new QueryValue(3)), TestContext.Current.CancellationToken);
+            await interpreter.Interpret(MediatorEff.Send(new DoRequest(4)), TestContext.Current.CancellationToken);
+            await interpreter.Interpret(MediatorEff.Send(new DoCommand(5)), TestContext.Current.CancellationToken);
+            await interpreter.Interpret(MediatorEff.Publish(new SomethingHappened(6)), TestContext.Current.CancellationToken);
 
             //Assert
             requestResult.Should().Be("request 1");

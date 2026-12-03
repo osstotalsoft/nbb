@@ -46,7 +46,7 @@ namespace NBB.Messaging.Abstractions
 
             await _messagingTransport.PublishAsync(newTopicName, sendContext, cancellationToken);
 
-            _logger.LogDebug("Messaging publisher sent a message for subject {Subject}", newTopicName);
+            _logger.MessagePublished(newTopicName);
             await Task.Yield();
         }
 

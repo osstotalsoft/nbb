@@ -67,7 +67,7 @@ namespace NBB.MultiTenancy.Abstractions.Tests
             var repo = new ConfigurationTenantRepository(configuration, options);
 
             //arrange
-            var all = await repo.GetAll();
+            var all = await repo.GetAll(TestContext.Current.CancellationToken);
 
             // Assert
             all.Should().NotBeNull();
@@ -108,7 +108,7 @@ namespace NBB.MultiTenancy.Abstractions.Tests
             var repo = new ConfigurationTenantRepository(configuration, options);
 
             //arrange
-            var all = await repo.GetAll();
+            var all = await repo.GetAll(TestContext.Current.CancellationToken);
 
             // Assert
             all.Should().NotBeNull();
@@ -150,7 +150,7 @@ namespace NBB.MultiTenancy.Abstractions.Tests
             var repo = new ConfigurationTenantRepository(configuration, options);
 
             //arrange
-            var all = await repo.GetAll();
+            var all = await repo.GetAll(TestContext.Current.CancellationToken);
 
             // Assert
             all.Should().NotBeNull();
@@ -232,7 +232,7 @@ namespace NBB.MultiTenancy.Abstractions.Tests
             var repo = new ConfigurationTenantRepository(configuration, options);
 
             //arrange
-            var actual = await repo.TryGet(Guid.Parse("ef8d5362-9969-4e02-8794-0d1af56816f6"));
+            var actual = await repo.TryGet(Guid.Parse("ef8d5362-9969-4e02-8794-0d1af56816f6"), TestContext.Current.CancellationToken);
 
             // Assert
             actual.Should().NotBeNull();
@@ -271,7 +271,7 @@ namespace NBB.MultiTenancy.Abstractions.Tests
             var repo = new ConfigurationTenantRepository(configuration, options);
 
             //arrange
-            var all = await repo.GetAll();
+            var all = await repo.GetAll(TestContext.Current.CancellationToken);
 
             // Assert
             all.Should().NotBeNull();

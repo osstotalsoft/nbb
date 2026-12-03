@@ -29,14 +29,11 @@ namespace NBB.Messaging.Host
 
         public async Task Invoke(MessagingContext context, CancellationToken cancellationToken, Func<Task> next)
         {
-            var outOfOrderPolicy = GetOutOfOrderPolicy(retryCount => _logger.LogWarning(
-                "Message of type {MessageType} could not be processed due to OutOfOrderMessageException. Retry count is {RetryCount}.",
-                context.MessagingEnvelope.Payload.GetType().GetPrettyName(), retryCount));
+            var outOfOrderPolicy = GetOutOfOrderPolicy(retryCount =>
+                _logger.OutOfOrderMessageRetry(context.MessagingEnvelope.Payload.GetType().GetPrettyName(), retryCount));
 
             var concurrencyException = GetConcurrencyExceptionPolicy(_ =>
-                _logger.LogWarning(
-                    "Message of type {MessageType} could not be processed due to concurrency exception. The system will automatically retry it.",
-                    context.MessagingEnvelope.Payload.GetType().GetPrettyName()));
+                _logger.ConcurrencyExceptionRetry(context.MessagingEnvelope.Payload.GetType().GetPrettyName()));
 
             var policies = Policy.WrapAsync(outOfOrderPolicy, concurrencyException);
 

@@ -7,10 +7,6 @@
     <SccLocalPath>SAK</SccLocalPath>
   </PropertyGroup>
 
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-  </PropertyGroup>
-
   <ItemGroup>
     <None Remove="NBB.Payments.Domain.csproj.vspscc" />
   </ItemGroup>

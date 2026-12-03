@@ -41,7 +41,7 @@ namespace NBB.Application.Effects.Tests
             var sideEffect = new MediatorEffects.Send.QuerySideEffect<TestResponse>(query);
 
             //Act
-            var result = await sut.Handle(sideEffect);
+            var result = await sut.Handle(sideEffect, TestContext.Current.CancellationToken);
 
             //Assert
             mediator.Verify(x=> x.Send(query, It.IsAny<CancellationToken>()), Times.Once);
@@ -74,30 +74,12 @@ namespace NBB.Application.Effects.Tests
                 var interpreter = scope.ServiceProvider.GetRequiredService<IInterpreter>();
 
                 //Act
-                var dependency = await interpreter.Interpret(MediatorEff.Send(new GetScopedDependency()));
+                var dependency = await interpreter.Interpret(MediatorEff.Send(new GetScopedDependency()), TestContext.Current.CancellationToken);
 
                 //Assert
                 dependency.Should().BeSameAs(scope.ServiceProvider.GetRequiredService<ScopedDependency>());
             }
         }
-
-#pragma warning disable CS0618 // obsolete aliases kept for NBB 10 compatibility
-        [Fact]
-        public void Obsolete_AddMediatorEffects_should_still_register_the_handlers()
-        {
-            //Arrange
-            var services = new ServiceCollection();
-            services.AddSingleton(Mock.Of<IMediator>());
-
-            //Act
-            services.AddMediatorEffects();
-
-            //Assert
-            using var container = services.BuildServiceProvider();
-            container.GetService(typeof(MediatorEffects.Send.QueryHandler<TestQuery>)).Should().NotBeNull();
-            NBB.Application.MediatR.Effects.Mediator.Send(new TestQuery()).Should().NotBeNull();
-        }
-#pragma warning restore CS0618
 
     }
 

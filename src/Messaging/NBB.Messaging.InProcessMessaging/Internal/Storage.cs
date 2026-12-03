@@ -28,6 +28,7 @@ namespace NBB.Messaging.InProcessMessaging.Internal
 
         private readonly ConcurrentDictionary<string, ConcurrentQueue<byte[]>> _queues = new();
         private readonly HashSet<string> _subscriptions = new();
+        private readonly Lock _subscriptionsLock = new();
         private readonly ConcurrentDictionary<string, AutoResetEvent> _brokersAutoReset = new();
 
         public void Enqueue(byte[] msg, string topic)
@@ -35,7 +36,7 @@ namespace NBB.Messaging.InProcessMessaging.Internal
             var q = _queues.GetOrAdd(topic, new ConcurrentQueue<byte[]>());
             q.Enqueue(msg);
 
-            lock (_subscriptions)
+            lock (_subscriptionsLock)
             {
                 if (_subscriptions.Contains(topic))
                 {
@@ -47,7 +48,7 @@ namespace NBB.Messaging.InProcessMessaging.Internal
         public async Task<IDisposable> AddSubscription(string topic, Func<byte[], Task> handler,
             CancellationToken cancellationToken = default)
         {
-            lock (_subscriptions)
+            lock (_subscriptionsLock)
             {
                 if (_subscriptions.Contains(topic))
                     throw new Exception("Already subscribed to topic " + topic);
@@ -62,7 +63,10 @@ namespace NBB.Messaging.InProcessMessaging.Internal
             {
                 cts.Cancel();
                 AwakeBroker(topic);
-                _subscriptions.Remove(topic);
+                lock (_subscriptionsLock)
+                {
+                    _subscriptions.Remove(topic);
+                }
             });
         }
 
