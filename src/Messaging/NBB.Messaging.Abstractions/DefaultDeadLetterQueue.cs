@@ -66,6 +66,7 @@ namespace NBB.Messaging.Abstractions
                     TransportReceivedData.PayloadBytesAndHeaders(var payloadBytes, var headers)
                         => () => Push(payloadBytes, headers, topicName, ex),
                 };
+                push();
             }
             catch (Exception localException)
             {
