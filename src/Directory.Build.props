@@ -1,0 +1,9 @@
+<Project>
+    <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+    <!-- The C# libraries are compiled for .NET 11 runtime async: the runtime runs async methods itself,
+         without compiler-generated state machines, which is faster and gives shorter stack traces. -->
+    <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+        <Features>$(Features);runtime-async=on</Features>
+    </PropertyGroup>
+</Project>
