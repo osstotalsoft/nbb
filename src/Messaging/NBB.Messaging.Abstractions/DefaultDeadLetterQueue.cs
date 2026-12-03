@@ -59,17 +59,13 @@ namespace NBB.Messaging.Abstractions
         {
             try
             {
-                switch (messageData)
+                Action push = messageData switch
                 {
-                    case TransportReceivedData.EnvelopeBytes(var envelopeBytes):
-                        Push(envelopeBytes, topicName, ex);
-                        break;
-                    case TransportReceivedData.PayloadBytesAndHeaders(var payloadBytes, var headers):
-                        Push(payloadBytes, headers, topicName, ex);
-                        break;
-                    default:
-                        throw new ArgumentException("Invalid transport received data", nameof(messageData));
-                }
+                    TransportReceivedData.EnvelopeBytes(var envelopeBytes)
+                        => () => Push(envelopeBytes, topicName, ex),
+                    TransportReceivedData.PayloadBytesAndHeaders(var payloadBytes, var headers)
+                        => () => Push(payloadBytes, headers, topicName, ex),
+                };
             }
             catch (Exception localException)
             {

@@ -49,7 +49,6 @@ namespace NBB.Messaging.Abstractions
                             => _messageSerDes.DeserializeMessageEnvelope<TMessage>(messsageBytes, options?.SerDes),
                         TransportReceivedData.PayloadBytesAndHeaders(var payloadBytes, var headers)
                             => new MessagingEnvelope<TMessage>(headers, _messageSerDes.DeserializePayload<TMessage>(payloadBytes, headers, options?.SerDes)),
-                        _ => throw new Exception("Invalid received message data")
                     };
 
                     await handler(messageEnvelope);
