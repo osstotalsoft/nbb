@@ -17,7 +17,7 @@ namespace NBB.Messaging.Host.Tests.MessagingPipeline
         public async Task Should_logSuccessMessage()
         {
             //Arrange
-            var mockedLogger = Mock.Of<ILogger<ExceptionHandlingMiddleware>>();
+            var mockedLogger = Mock.Of<ILogger<ExceptionHandlingMiddleware>>(l => l.IsEnabled(It.IsAny<LogLevel>()));
             var mockedMessagePub = Mock.Of<IMessageBusPublisher>();
             var deadLetterQueue = Mock.Of<IDeadLetterQueue>();
             var correlationMiddleWare = new ExceptionHandlingMiddleware(mockedLogger, deadLetterQueue);
@@ -37,7 +37,7 @@ namespace NBB.Messaging.Host.Tests.MessagingPipeline
         public async Task Should_logErrorMessageWhenExceptionIsThrown()
         {
             //Arrange
-            var mockedLogger = Mock.Of<ILogger<ExceptionHandlingMiddleware>>();
+            var mockedLogger = Mock.Of<ILogger<ExceptionHandlingMiddleware>>(l => l.IsEnabled(It.IsAny<LogLevel>()));
             var deadLetterQueue = Mock.Of<IDeadLetterQueue>();
             var exceptionHandlingnMiddleWare = new ExceptionHandlingMiddleware(mockedLogger, deadLetterQueue);
             var sentMessage = new { Field = "value" };

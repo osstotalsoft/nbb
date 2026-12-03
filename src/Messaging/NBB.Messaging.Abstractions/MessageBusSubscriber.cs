@@ -38,7 +38,7 @@ namespace NBB.Messaging.Abstractions
 
             async Task MsgHandler(TransportReceiveContext receiveContext)
             {
-                _logger.LogDebug("Messaging subscriber received message from subject {Subject}", topicName);
+                _logger.MessageReceived(topicName);
 
                 MessagingEnvelope<TMessage> messageEnvelope = null;
                 try
@@ -56,8 +56,7 @@ namespace NBB.Messaging.Abstractions
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Messaging subscriber encountered an error when handling a message from subject {Subject}.",
-                       topicName);
+                    _logger.MessageHandlingFailed(ex, topicName);
 
                     if (messageEnvelope != null)
                         _deadLetterQueue.Push(messageEnvelope, topicNameWithoutPrefix, ex);
