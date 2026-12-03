@@ -75,14 +75,4 @@ namespace NBB.Application.MediatR.Effects
         public static Effect<Unit> Publish(INotification notification) =>
             Effect.Of<MediatorEffects.Publish.SideEffect, Unit>(new MediatorEffects.Publish.SideEffect(notification));
     }
-
-    [Obsolete("Use MediatorEff instead. Will be removed in NBB 11.")]
-    public static class Mediator
-    {
-        public static Effect<TResponse> Send<TResponse>(IRequest<TResponse> query) => MediatorEff.Send(query);
-
-        public static Effect<Unit> Send(IRequest cmd) => MediatorEff.Send(cmd);
-
-        public static Effect<Unit> Publish(INotification notification) => MediatorEff.Publish(notification);
-    }
 }

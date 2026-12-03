@@ -81,24 +81,6 @@ namespace NBB.Application.Effects.Tests
             }
         }
 
-#pragma warning disable CS0618 // obsolete aliases kept for NBB 10 compatibility
-        [Fact]
-        public void Obsolete_AddMediatorEffects_should_still_register_the_handlers()
-        {
-            //Arrange
-            var services = new ServiceCollection();
-            services.AddSingleton(Mock.Of<IMediator>());
-
-            //Act
-            services.AddMediatorEffects();
-
-            //Assert
-            using var container = services.BuildServiceProvider();
-            container.GetService(typeof(MediatorEffects.Send.QueryHandler<TestQuery>)).Should().NotBeNull();
-            NBB.Application.MediatR.Effects.Mediator.Send(new TestQuery()).Should().NotBeNull();
-        }
-#pragma warning restore CS0618
-
     }
 
     public class TestResponse
