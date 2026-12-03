@@ -13,7 +13,7 @@
 		<MicrosoftNetTestSdkPackageVersion>18.0.1</MicrosoftNetTestSdkPackageVersion>
 		<FsUnitPackageVersion>7.1.1</FsUnitPackageVersion>
 		<FluentAssertionsPackageVersion>8.8.0</FluentAssertionsPackageVersion>
-		<MicrosoftDataSqlClientPackageVersion>7.1.1</MicrosoftDataSqlClientPackageVersion>
+		<MicrosoftDataSqlClientPackageVersion>7.1.2</MicrosoftDataSqlClientPackageVersion>
 		<MicrosoftExtensionsPackagesVersion>11.0.0</MicrosoftExtensionsPackagesVersion>
 		<MicrosoftEntityFrameworkPackagesVersion>11.0.0</MicrosoftEntityFrameworkPackagesVersion>
 		<MicrosoftExtensionsResiliencePackagesVersion>11.0.1</MicrosoftExtensionsResiliencePackagesVersion>
@@ -29,7 +29,7 @@
 		<SerilogExtensionsLoggingPackageVersion>11.0.0</SerilogExtensionsLoggingPackageVersion>
 		<SerilogExtensionsHostingPackageVersion>11.0.0</SerilogExtensionsHostingPackageVersion>
 		<SerilogSinksConsole>6.1.1</SerilogSinksConsole>
-		<SerilogSinksMSSqlServerPackageVersion>9.0.2</SerilogSinksMSSqlServerPackageVersion>
+		<SerilogSinksMSSqlServerPackageVersion>10.0.1</SerilogSinksMSSqlServerPackageVersion>
 		<SerilogAspNetCorePackageVersion>11.0.0</SerilogAspNetCorePackageVersion>
 		<NJsonSchemaPackageVersion>11.5.2</NJsonSchemaPackageVersion>
 		<SwashbuckleAspNetCorePackageVersion>10.2.3</SwashbuckleAspNetCorePackageVersion>
