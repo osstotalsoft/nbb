@@ -12,6 +12,9 @@
     <NoWarn>$(NoWarn);MSG0005</NoWarn>
     <DockerComposeProjectPath>..\..\MicroServices\docker-compose.dcproj</DockerComposeProjectPath>
     <UserSecretsId>NBB_Mono_04f3de64-51a9-466b-a489-ed331aba59c8</UserSecretsId>
+    <!-- No wwwroot here. In Debug, each referenced *.Api web project contributes the same SDK 11 hot reload
+         JS module (_framework/Microsoft.NET.Sdk.BlazorWeb.HotReload), and the duplicates fail the build. -->
+    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
   </PropertyGroup>
 
   <ItemGroup>
