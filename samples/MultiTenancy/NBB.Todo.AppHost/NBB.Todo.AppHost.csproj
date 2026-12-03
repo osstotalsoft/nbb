@@ -1,4 +1,4 @@
-﻿<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -9,9 +9,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\NBB.Todo.Api\NBB.Todo.Api.csproj" />
-    <ProjectReference Include="..\NBB.Todo.Migrations\NBB.Todo.Migrations.csproj" />
-    <ProjectReference Include="..\NBB.Todo.Worker\NBB.Todo.Worker.csproj" />
+    <PackageReference Include="Aspire.Hosting.AppHost" Version="$(AspirePackageVersion)" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" Version="$(AspirePackageVersion)" />
   </ItemGroup>
 
 </Project>

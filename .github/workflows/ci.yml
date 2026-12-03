@@ -22,9 +22,9 @@ jobs:
       with:
         global-json-file: global.json
     # The sample AppHosts use the Aspire CLI bundle; set it up once before building, otherwise the AppHosts
-    # set it up during the build in parallel and race. Keep the version in sync with Aspire.AppHost.Sdk.
+    # set it up during the build in parallel and race. Keep the version in sync with AspirePackageVersion in dependencies.props.
     - name: Setup Aspire CLI bundle
-      run: dotnet dnx --yes aspire.cli@13.6.5 -- setup --install-path "$HOME/.aspire"
+      run: dotnet dnx --yes aspire.cli@17.0.0 -- setup --install-path "$HOME/.aspire"
     - name: Build and Test
       run: ./Build.ps1
       shell: pwsh
