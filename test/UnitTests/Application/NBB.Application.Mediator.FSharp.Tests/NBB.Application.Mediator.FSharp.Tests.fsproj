@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="FsCheck.Xunit" Version="3.3.2" />
+    <PackageReference Include="FsCheck.Xunit" Version="3.6.0" />
     <PackageReference Include="FsUnit.xUnit" Version="$(FsUnitPackageVersion)" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkPackageVersion)" />
     <PackageReference Include="xunit" Version="$(XunitPackageVersion)" />

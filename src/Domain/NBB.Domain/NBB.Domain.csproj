@@ -13,7 +13,7 @@
 
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="$(NewtonsoftJsonPackageVersion)" />
-    <PackageReference Include="ReflectionMagic" Version="5.0.1" />
+    <PackageReference Include="ReflectionMagic" Version="6.0.0" />
   </ItemGroup>
 
   <ItemGroup>
