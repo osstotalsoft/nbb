@@ -133,8 +133,8 @@ namespace NBB.ProjectR.Tests
 
 
             //Act
-            await mediator.Publish(new ContractCreated(contractId, 100));
-            await mediator.Publish(new ContractValidated(contractId, userId));
+            await mediator.Publish(new ContractCreated(contractId, 100), TestContext.Current.CancellationToken);
+            await mediator.Publish(new ContractValidated(contractId, userId), TestContext.Current.CancellationToken);
             var projection = await projectionStore.Load(contractId, CancellationToken.None);
 
 
@@ -147,9 +147,9 @@ namespace NBB.ProjectR.Tests
             projection.ValidatedByUsername.Should().Be("rpopovici");
 
             var stream = $"PROJ::{typeof(ContractProjection.Model).GetLongPrettyName()}::{contractId}";
-            var events = await eventStore.GetEventsFromStreamAsync(stream, null);
+            var events = await eventStore.GetEventsFromStreamAsync(stream, null, TestContext.Current.CancellationToken);
             events.Count.Should().Be(3);
-            var snapshot = await snapshotStore.LoadSnapshotAsync(stream);
+            var snapshot = await snapshotStore.LoadSnapshotAsync(stream, TestContext.Current.CancellationToken);
             snapshot?.Snapshot.Should().NotBeNull();
 
 

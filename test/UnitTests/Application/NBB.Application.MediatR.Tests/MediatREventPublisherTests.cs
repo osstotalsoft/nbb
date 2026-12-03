@@ -29,7 +29,7 @@ namespace NBB.Application.MediatR.Tests
             var e2 = new TestEvent(2);
 
             //Act
-            await sut.PublishAsync([e1, new PlainEvent(), e2]);
+            await sut.PublishAsync([e1, new PlainEvent(), e2], TestContext.Current.CancellationToken);
 
             //Assert
             published.Should().Equal(e1, e2);

@@ -34,7 +34,7 @@ namespace NBB.Messaging.MultiTenancy.Tests
             var nextCalled = false;
 
             //Act
-            await sut.Invoke(Context(new TestMessage()), default, () => { nextCalled = true; return Task.CompletedTask; });
+            await sut.Invoke(Context(new TestMessage()), TestContext.Current.CancellationToken, () => { nextCalled = true; return Task.CompletedTask; });
 
             //Assert
             nextCalled.Should().BeFalse();
@@ -53,7 +53,7 @@ namespace NBB.Messaging.MultiTenancy.Tests
             Tenant tenantInNext = null;
 
             //Act
-            await sut.Invoke(Context(new TestMessage()), default, () => { tenantInNext = tenantContextAccessor.TenantContext.Tenant; return Task.CompletedTask; });
+            await sut.Invoke(Context(new TestMessage()), TestContext.Current.CancellationToken, () => { tenantInNext = tenantContextAccessor.TenantContext.Tenant; return Task.CompletedTask; });
 
             //Assert
             tenantInNext.Should().Be(tenant);
@@ -88,10 +88,10 @@ namespace NBB.Messaging.MultiTenancy.Tests
             using var host = builder.Build();
 
             //Act
-            await host.StartAsync();
+            await host.StartAsync(TestContext.Current.CancellationToken);
 
             //Assert
-            await host.StopAsync();
+            await host.StopAsync(TestContext.Current.CancellationToken);
         }
 
         [Fact]

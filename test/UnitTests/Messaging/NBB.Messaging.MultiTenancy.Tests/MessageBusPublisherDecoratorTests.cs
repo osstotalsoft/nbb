@@ -30,11 +30,11 @@ namespace NBB.Messaging.MultiTenancy.Tests
             const string message = "test";
 
             // Act
-            await sut.PublishAsync(message);
+            await sut.PublishAsync(message, cancellationToken: TestContext.Current.CancellationToken);
 
             // Assert
             publisherMock.Verify(
-                publisher => publisher.PublishAsync(message,  It.IsAny<MessagingPublisherOptions>(), default),
+                publisher => publisher.PublishAsync(message,  It.IsAny<MessagingPublisherOptions>(), TestContext.Current.CancellationToken),
                 Times.Once);
         }
 
@@ -50,7 +50,7 @@ namespace NBB.Messaging.MultiTenancy.Tests
             var sut = new MultiTenancyMessageBusPublisherDecorator(new MockMessageBusPublisher(), tenantContextAccessor, tenancyHostingOptionsAccessor);
 
             // Act
-            await sut.PublishAsync("test", new MessagingPublisherOptions {EnvelopeCustomizer = EnvelopeCustomizer});
+            await sut.PublishAsync("test", new MessagingPublisherOptions {EnvelopeCustomizer = EnvelopeCustomizer}, TestContext.Current.CancellationToken);
 
             // Assert
             publishedEnvelope.Headers[MessagingHeaders.TenantId].Should().Be(tenantId.ToString());

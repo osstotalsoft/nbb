@@ -55,20 +55,20 @@ namespace NBB.Messaging.Mediator.Tests
         {
             //Arrange
             using var host = BuildHost(services => services.AddMediatorIntegration());
-            await host.StartAsync();
+            await host.StartAsync(TestContext.Current.CancellationToken);
             var probe = host.Services.GetRequiredService<Probe>();
             var publisher = host.Services.GetRequiredService<IMessageBusPublisher>();
 
             //Act
-            await publisher.PublishAsync(new DoSomething("request"));
-            await publisher.PublishAsync(new DoSomethingElse("command"));
-            await publisher.PublishAsync(new SomethingHappened("event"));
+            await publisher.PublishAsync(new DoSomething("request"), cancellationToken: TestContext.Current.CancellationToken);
+            await publisher.PublishAsync(new DoSomethingElse("command"), cancellationToken: TestContext.Current.CancellationToken);
+            await publisher.PublishAsync(new SomethingHappened("event"), cancellationToken: TestContext.Current.CancellationToken);
 
             //Assert
-            (await probe.Request.Task.WaitAsync(TimeSpan.FromSeconds(10))).Should().Be("request");
-            (await probe.Command.Task.WaitAsync(TimeSpan.FromSeconds(10))).Should().Be("command");
-            (await probe.Event.Task.WaitAsync(TimeSpan.FromSeconds(10))).Should().Be("event");
-            await host.StopAsync();
+            (await probe.Request.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken)).Should().Be("request");
+            (await probe.Command.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken)).Should().Be("command");
+            (await probe.Event.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken)).Should().Be("event");
+            await host.StopAsync(TestContext.Current.CancellationToken);
         }
 
         [Fact]

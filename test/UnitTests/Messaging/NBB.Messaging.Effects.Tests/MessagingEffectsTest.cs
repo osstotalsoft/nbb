@@ -41,8 +41,8 @@ namespace NBB.Messaging.Effects.Tests
             var sut = new PublishMessage.Handler(messageBusPublisher.Object);
 
             //Act
-            await sut.Handle(new PublishMessage.SideEffect(stringMessage));
-            await sut.Handle(new PublishMessage.SideEffect(intMessage));
+            await sut.Handle(new PublishMessage.SideEffect(stringMessage), TestContext.Current.CancellationToken);
+            await sut.Handle(new PublishMessage.SideEffect(intMessage), TestContext.Current.CancellationToken);
 
             //Assert
             messageBusPublisher.Verify(mock => mock.PublishAsync((string)stringMessage, null, It.IsAny<CancellationToken>()), Times.Once);

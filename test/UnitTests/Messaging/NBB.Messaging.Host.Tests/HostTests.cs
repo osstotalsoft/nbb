@@ -38,8 +38,8 @@ public class MessagingHostTests
             Mock.Of<IServiceCollection>(), Mock.Of<IHostApplicationLifetime>(), Mock.Of<ITransportMonitor>(), hostOptions);
 
         //Act     
-        await messageHost.StartAsync();
-        await messageHost.StopAsync();
+        await messageHost.StartAsync(TestContext.Current.CancellationToken);
+        await messageHost.StopAsync(TestContext.Current.CancellationToken);
 
         //Assert
         Mock.Get(mockedMessageBus).Verify(x => x.SubscribeAsync(It.IsAny<Func<MessagingEnvelope<object>, Task>>(),
@@ -67,7 +67,7 @@ public class MessagingHostTests
             Mock.Of<IServiceCollection>(), Mock.Of<IHostApplicationLifetime>(), Mock.Of<ITransportMonitor>(), hostOptions);
 
         //Act     
-        await messageHost.StartAsync();
+        await messageHost.StartAsync(TestContext.Current.CancellationToken);
 
         //Assert
         Mock.Get(mockedMessageBus).Verify(x => x.SubscribeAsync(It.IsAny<Func<MessagingEnvelope<object>, Task>>(),
@@ -95,10 +95,10 @@ public class MessagingHostTests
             Mock.Of<IServiceCollection>(), Mock.Of<IHostApplicationLifetime>(), mockedTransportMonitor, hostOptions);
 
         //Act     
-        await messageHost.StartAsync();
+        await messageHost.StartAsync(TestContext.Current.CancellationToken);
         Mock.Get(mockedTransportMonitor).Raise(x => x.OnError += _ => { }, new Exception("TransportError"));
 
-        await Task.Delay(100);
+        await Task.Delay(100, TestContext.Current.CancellationToken);
 
         //Assert
         Mock.Get(mockedMessageBus).Verify(x => x.SubscribeAsync(It.IsAny<Func<MessagingEnvelope<object>, Task>>(),
@@ -164,7 +164,7 @@ public class MessagingHostTests
             Mock.Of<IServiceCollection>(), Mock.Of<IHostApplicationLifetime>(), Mock.Of<ITransportMonitor>(), hostOptions);
 
         //Act     
-        await messageHost.StartAsync();
+        await messageHost.StartAsync(TestContext.Current.CancellationToken);
 
         var rand = new Random();
         var stops = Enumerable.Range(0, 100).Select(async _ =>
@@ -211,7 +211,7 @@ public class MessagingHostTests
         await Task.WhenAll(restartAttempts);
 
 
-        await Task.Delay(10);
+        await Task.Delay(10, TestContext.Current.CancellationToken);
 
         //Assert
         Mock.Get(mockLogger).VerifyLogInformationWasCalled("Messaging host is scheduled for restart in 0 seconds", Times.Exactly(1), "Messaging host expected to re-start once");
@@ -241,10 +241,10 @@ public class MessagingHostTests
             Mock.Of<IServiceCollection>(), Mock.Of<IHostApplicationLifetime>(), Mock.Of<ITransportMonitor>(), hostOptions);
 
         //Act     
-        await messageHost.StartAsync();
+        await messageHost.StartAsync(TestContext.Current.CancellationToken);
         messageHost.ScheduleRestart();
 
-        await Task.Delay(100);
+        await Task.Delay(100, TestContext.Current.CancellationToken);
 
         //Assert
         Mock.Get(mockLogger).VerifyLogInformationWasCalled("Messaging host is starting", Times.Exactly(2), "Messaging host expected to re-start");
@@ -274,9 +274,9 @@ public class MessagingHostTests
             Mock.Of<IServiceCollection>(), Mock.Of<IHostApplicationLifetime>(), Mock.Of<ITransportMonitor>(), hostOptions);
 
         //Act     
-        await messageHost.StartAsync();
-        await messageHost.StopAsync();
-        await messageHost.StartAsync();
+        await messageHost.StartAsync(TestContext.Current.CancellationToken);
+        await messageHost.StopAsync(TestContext.Current.CancellationToken);
+        await messageHost.StartAsync(TestContext.Current.CancellationToken);
 
         //Assert
         Mock.Get(mockLogger).VerifyLogInformationWasCalled("Messaging host has started", Times.Exactly(2), "Messaging host expected to start twice");

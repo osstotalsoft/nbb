@@ -22,7 +22,7 @@ namespace NBB.Core.Effects.Tests
             var effect = Effect.Pure(value);
 
             //Act
-            var result = await sut.Interpret(effect);
+            var result = await sut.Interpret(effect, TestContext.Current.CancellationToken);
 
             //Assert
             result.Should().Be(value);
@@ -42,7 +42,7 @@ namespace NBB.Core.Effects.Tests
             var effect = Effect.Parallel(Effect.Pure(expectedInt), Effect.Pure(expectedString));
 
             //Act
-            var (receivedInt, receivedString) = await sut.Interpret(effect);
+            var (receivedInt, receivedString) = await sut.Interpret(effect, TestContext.Current.CancellationToken);
 
             //Assert
             receivedInt.Should().Be(expectedInt);
@@ -60,10 +60,10 @@ namespace NBB.Core.Effects.Tests
             var effect = Effect.Of<Thunk.SideEffect<int>, int>(sideEffect);
 
             //Act
-            var result = await sut.Interpret(effect);
+            var result = await sut.Interpret(effect, TestContext.Current.CancellationToken);
 
             //Assert
-            sideEffectBroker.Verify(x=> x.Run<Thunk.SideEffect<int>, int>(sideEffect, default), Times.Once);
+            sideEffectBroker.Verify(x=> x.Run<Thunk.SideEffect<int>, int>(sideEffect, TestContext.Current.CancellationToken), Times.Once);
         }
 
         [Fact]
@@ -76,7 +76,7 @@ namespace NBB.Core.Effects.Tests
             var effect = Effect.Pure(value).ToUnit();
 
             //Act
-            var result = await sut.Interpret(effect);
+            var result = await sut.Interpret(effect, TestContext.Current.CancellationToken);
 
             //Assert
             result.Should().Be(Unit.Value);

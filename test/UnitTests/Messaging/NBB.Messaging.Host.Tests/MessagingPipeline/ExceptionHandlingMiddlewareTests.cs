@@ -27,7 +27,7 @@ namespace NBB.Messaging.Host.Tests.MessagingPipeline
             Task next() => Task.CompletedTask;
 
             //Act
-            await correlationMiddleWare.Invoke(new MessagingContext(envelope, string.Empty, null), default, next);
+            await correlationMiddleWare.Invoke(new MessagingContext(envelope, string.Empty, null), TestContext.Current.CancellationToken, next);
 
             //Assert
             VerifyLog(mockedLogger, LogLevel.Information, "processed in");
@@ -49,7 +49,7 @@ namespace NBB.Messaging.Host.Tests.MessagingPipeline
             //Act
             try
             {
-                await exceptionHandlingnMiddleWare.Invoke(new MessagingContext(envelope, string.Empty, null), default, next);
+                await exceptionHandlingnMiddleWare.Invoke(new MessagingContext(envelope, string.Empty, null), TestContext.Current.CancellationToken, next);
             }
             catch
             {
@@ -74,7 +74,7 @@ namespace NBB.Messaging.Host.Tests.MessagingPipeline
             Task Next() { isNextMiddlewareCalled = true; return Task.CompletedTask; }
 
             //Act
-            await executionTimeMiddleware.Invoke(new MessagingContext(envelope, string.Empty, null), default, Next);
+            await executionTimeMiddleware.Invoke(new MessagingContext(envelope, string.Empty, null), TestContext.Current.CancellationToken, Next);
 
             //Assert
             isNextMiddlewareCalled.Should().BeTrue();

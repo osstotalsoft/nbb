@@ -28,10 +28,10 @@ namespace NBB.Messaging.MediatR.Tests
             Task Next() => Task.CompletedTask;
 
             //Act
-            await mediatRMiddleware.Invoke(new MessagingContext(envelope, string.Empty, null), default, Next);
+            await mediatRMiddleware.Invoke(new MessagingContext(envelope, string.Empty, null), TestContext.Current.CancellationToken, Next);
 
             //Assert
-            Mock.Get(mockedMediator).Verify(x => x.Publish<INotification>(sentMessage, default), Times.Once);
+            Mock.Get(mockedMediator).Verify(x => x.Publish<INotification>(sentMessage, TestContext.Current.CancellationToken), Times.Once);
         }
 
         [Fact]
@@ -48,10 +48,10 @@ namespace NBB.Messaging.MediatR.Tests
             Task Next() => Task.CompletedTask;
 
             //Act
-            await mediatRMiddleware.Invoke(new MessagingContext(envelope, string.Empty, null), default, Next);
+            await mediatRMiddleware.Invoke(new MessagingContext(envelope, string.Empty, null), TestContext.Current.CancellationToken, Next);
 
             //Assert
-            Mock.Get(mockedMediator).Verify(x => x.Send<IRequest>(sentMessage, default), Times.Once);
+            Mock.Get(mockedMediator).Verify(x => x.Send<IRequest>(sentMessage, TestContext.Current.CancellationToken), Times.Once);
         }
 
         [Fact]
@@ -93,7 +93,7 @@ namespace NBB.Messaging.MediatR.Tests
             }
 
             //Act
-            await mediatRMiddleware.Invoke(new MessagingContext(envelope, string.Empty, null), default, Next);
+            await mediatRMiddleware.Invoke(new MessagingContext(envelope, string.Empty, null), TestContext.Current.CancellationToken, Next);
 
             //Assert
             isNextMiddlewareCalled.Should().BeTrue();

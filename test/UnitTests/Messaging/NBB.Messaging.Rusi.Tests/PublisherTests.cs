@@ -48,7 +48,7 @@ namespace NBB.Messaging.Rusi.Tests
                 HeadersAccessor: () => new Dictionary<string, string>() { ["h2"] = "v2" });
 
             //Act     
-            await publisher.PublishAsync(topic, sendContext);
+            await publisher.PublishAsync(topic, sendContext, TestContext.Current.CancellationToken);
 
             //Assert
             publishRequest.Data.ToStringUtf8().Should().Be(payloadString);

@@ -30,7 +30,7 @@ namespace NBB.Messaging.Host.Tests.MessagingPipeline
             Task next() => Task.CompletedTask;
 
             //Act + Assert
-            await Assert.ThrowsAsync<Exception>(() => schemaMessageValidationMiddleware.Invoke(new MessagingContext(envelope, string.Empty, null), default, next));
+            await Assert.ThrowsAsync<Exception>(() => schemaMessageValidationMiddleware.Invoke(new MessagingContext(envelope, string.Empty, null), TestContext.Current.CancellationToken, next));
         }
 
         [Fact]
@@ -54,7 +54,7 @@ namespace NBB.Messaging.Host.Tests.MessagingPipeline
             Task Next() { isNextMiddlewareCalled = true; return Task.CompletedTask; }
 
             //Act
-            await schemaMessageValidationMiddleware.Invoke(new MessagingContext(envelope, string.Empty, null), default, Next);
+            await schemaMessageValidationMiddleware.Invoke(new MessagingContext(envelope, string.Empty, null), TestContext.Current.CancellationToken, Next);
 
             // Assert
             isNextMiddlewareCalled.Should().BeTrue();

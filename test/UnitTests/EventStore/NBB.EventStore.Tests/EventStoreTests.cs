@@ -26,7 +26,7 @@ namespace NBB.EventStore.Tests
             var stream = "stream";
 
             //Act
-            await sut.AppendEventsToStreamAsync(stream, domainEvents, null);
+            await sut.AppendEventsToStreamAsync(stream, domainEvents, null, TestContext.Current.CancellationToken);
 
             //Assert
             eventRepository.Verify(er => er.AppendEventsToStreamAsync(stream,
@@ -44,7 +44,7 @@ namespace NBB.EventStore.Tests
             var stream = "stream";
 
             //Act
-            await sut.DeleteStreamAsync(stream);
+            await sut.DeleteStreamAsync(stream, TestContext.Current.CancellationToken);
 
             //Assert
             eventRepository.Verify(er => er.DeleteStreamAsync(stream, It.IsAny<CancellationToken>()), Times.Once);

@@ -6,11 +6,11 @@
 		<ScrutorPackageVersion>7.0.0</ScrutorPackageVersion>
 		<BenchmarkDotNetPackageVersion>0.15.8</BenchmarkDotNetPackageVersion>
 		<MoqPackageVersion>4.21.0</MoqPackageVersion>
-		<XunitPackageVersion>2.9.3</XunitPackageVersion>
+		<XunitPackageVersion>4.0.3</XunitPackageVersion>
 		<XunitRunnerVisualStudioPackageVersion>4.0.1</XunitRunnerVisualStudioPackageVersion>
 		<CoverletCollectorPackageVersion>10.1.1</CoverletCollectorPackageVersion>
 		<MicrosoftNetTestSdkPackageVersion>18.12.0</MicrosoftNetTestSdkPackageVersion>
-		<FsUnitPackageVersion>7.1.1</FsUnitPackageVersion>
+		<FsUnitPackageVersion>8.0.0</FsUnitPackageVersion>
 		<FluentAssertionsPackageVersion>8.11.0</FluentAssertionsPackageVersion>
 		<MicrosoftDataSqlClientPackageVersion>7.1.2</MicrosoftDataSqlClientPackageVersion>
 		<MicrosoftExtensionsPackagesVersion>11.0.0</MicrosoftExtensionsPackagesVersion>

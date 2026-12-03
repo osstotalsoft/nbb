@@ -25,29 +25,29 @@ namespace NBB.ProcessManager.Mediator.Tests
         {
             //Arrange
             using var host = BuildHost(services => services.AddMediator(options => options.ServiceLifetime = ServiceLifetime.Scoped));
-            await host.StartAsync();
+            await host.StartAsync(TestContext.Current.CancellationToken);
             var orderId = Guid.NewGuid();
 
             //Act
             using (var scope = host.Services.CreateScope())
             {
                 var publisher = scope.ServiceProvider.GetRequiredService<IPublisher>();
-                await publisher.Publish(new OrderCreated(orderId));
-                await publisher.Publish((object)new OrderPaid(orderId));
+                await publisher.Publish(new OrderCreated(orderId), TestContext.Current.CancellationToken);
+                await publisher.Publish((object)new OrderPaid(orderId), TestContext.Current.CancellationToken);
             }
 
             //Assert
             using (var scope = host.Services.CreateScope())
             {
                 var definition = scope.ServiceProvider.GetRequiredService<IDefinition<OrderProcessData>>();
-                var instance = await scope.ServiceProvider.GetRequiredService<IInstanceDataRepository>().Get(definition, orderId);
+                var instance = await scope.ServiceProvider.GetRequiredService<IInstanceDataRepository>().Get(definition, orderId, TestContext.Current.CancellationToken);
                 instance.Data.CreatedCount.Should().Be(1);
                 instance.Data.PaidCount.Should().Be(1);
             }
 
             var probe = host.Services.GetRequiredService<Probe>();
             probe.ShippedOrders.Should().Equal(orderId);
-            await host.StopAsync();
+            await host.StopAsync(TestContext.Current.CancellationToken);
         }
 
         [Fact]

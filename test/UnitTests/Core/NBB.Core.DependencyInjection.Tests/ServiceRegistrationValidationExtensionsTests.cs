@@ -31,8 +31,8 @@ namespace NBB.Core.DependencyInjection.Tests
                 .RequireRegistration(typeof(IRequired), "My feature", "call AddRequired()")
                 .AddSingleton<IRequired, Required>());
 
-            await host.StartAsync();
-            await host.StopAsync();
+            await host.StartAsync(TestContext.Current.CancellationToken);
+            await host.StopAsync(TestContext.Current.CancellationToken);
         }
 
         [Theory]
@@ -44,8 +44,8 @@ namespace NBB.Core.DependencyInjection.Tests
                 .RequireNonSingletonLifetime(typeof(IRequired), "My feature", "register it as scoped")
                 .Add(new ServiceDescriptor(typeof(IRequired), typeof(Required), lifetime)));
 
-            await host.StartAsync();
-            await host.StopAsync();
+            await host.StartAsync(TestContext.Current.CancellationToken);
+            await host.StopAsync(TestContext.Current.CancellationToken);
         }
 
         [Fact]
@@ -66,8 +66,8 @@ namespace NBB.Core.DependencyInjection.Tests
         {
             using var host = BuildHost(services => services.RequireNonSingletonLifetime(typeof(IRequired), "My feature", "register it as scoped"));
 
-            await host.StartAsync();
-            await host.StopAsync();
+            await host.StartAsync(TestContext.Current.CancellationToken);
+            await host.StopAsync(TestContext.Current.CancellationToken);
         }
 
         [Fact]

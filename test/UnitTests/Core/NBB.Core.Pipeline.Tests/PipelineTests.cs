@@ -28,7 +28,7 @@ namespace NBB.Core.Pipeline.Tests
             var sentContext = new TestContext(mockedServiceProvider);
 
             //Act
-            await executePipeline(sentContext, default);
+            await executePipeline(sentContext, Xunit.TestContext.Current.CancellationToken);
 
             //Assert
             sentContext.Log.Should().Equal(new[] { "FirstBefore", "SecondBefore", "SecondAfter", "FirstAfter" });
@@ -58,7 +58,7 @@ namespace NBB.Core.Pipeline.Tests
 
 
             //Act
-            await pipeline(sentContext, default);
+            await pipeline(sentContext, Xunit.TestContext.Current.CancellationToken);
 
             //Assert
             sentContext.Log.Should().Equal(new[] { "FirstBefore", "SecondBefore", "SecondAfter", "FirstAfter" });
@@ -80,7 +80,7 @@ namespace NBB.Core.Pipeline.Tests
             var sentContext = new TestContext(mockedServiceProvider);
 
             //Act
-            await pipeline(sentContext, default);
+            await pipeline(sentContext, Xunit.TestContext.Current.CancellationToken);
 
             //Assert
             Mock.Get(mockedServiceProvider).Verify(x => x.GetService(typeof(ILogger<MiddlewareWithDI>)));
@@ -206,7 +206,7 @@ namespace NBB.Core.Pipeline.Tests
             {
                 sentContext = new TestContext(scope.ServiceProvider);
                 var pipeline = scope.ServiceProvider.GetRequiredService<PipelineDelegate<IContext>>();
-                await pipeline(sentContext, default);
+                await pipeline(sentContext, Xunit.TestContext.Current.CancellationToken);
                 scopedDependency = scope.ServiceProvider.GetService<ILogger<MiddlewareWithDI>>();
             }
 
