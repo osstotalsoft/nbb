@@ -90,7 +90,7 @@ results in `Server=myserver.database.windows.net;Database=mydb;User Id=00000000-
 Any other `Authentication` value (e.g. `Active Directory Service Principal`) requires `UserName` and `Password` and is appended after them:
 `Server=...;Database=...;User Id=myuser;Password=mypass;Authentication=Active Directory Service Principal;...`
 
-Since Microsoft.Data.SqlClient 7 (used by NBB 11), the `Active Directory *` authentication modes are implemented in the separate [`Microsoft.Data.SqlClient.Extensions.Azure`](https://www.nuget.org/packages/Microsoft.Data.SqlClient.Extensions.Azure) package. NBB does not reference it, so applications that use these modes must add it themselves, with the same version as `Microsoft.Data.SqlClient`; no code changes are needed. Without it, opening the connection fails because no authentication provider is registered for the mode.
+Since Microsoft.Data.SqlClient 7 (NBB 11 uses 8), the `Active Directory *` authentication modes are implemented in the separate [`Microsoft.Data.SqlClient.Extensions.Azure`](https://www.nuget.org/packages/Microsoft.Data.SqlClient.Extensions.Azure) package. NBB does not reference it, so applications that use these modes must add it themselves, with the same version as `Microsoft.Data.SqlClient`; no code changes are needed. Without it, opening the connection fails because no authentication provider is registered for the mode.
 
 A missing mandatory segment throws `ConnectionStringConfigurationException` (namespace `NBB.Core.Configuration`).
 
