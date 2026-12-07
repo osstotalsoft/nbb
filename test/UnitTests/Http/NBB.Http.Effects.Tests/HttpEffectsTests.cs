@@ -47,7 +47,7 @@ namespace NBB.Http.Effects.Tests
 
             //Act
             var sut = new HttpGet.Handler(httpClientFactory.Object);
-            await sut.Handle(sideEffect);
+            await sut.Handle(sideEffect, TestContext.Current.CancellationToken);
 
             //Assert
             httpHandler.Verify(m=> m.Method == HttpMethod.Get && m.RequestUri.OriginalString == url);

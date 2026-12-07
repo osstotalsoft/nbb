@@ -7,7 +7,6 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <Description>Correlation middleware for Asp.Net Core</Description>
   </PropertyGroup>
 

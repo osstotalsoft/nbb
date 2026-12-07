@@ -19,8 +19,6 @@ services.AddMediatREffects();
 var q1 = MediatorEff.Send(new GetClientQuery());
 ```
 
-`AddMediatorEffects()` and the `Mediator` effects class are obsolete aliases of `AddMediatREffects()` / `MediatorEff`, and will be removed in NBB 11.
-
 `NBB.Application.Mediator.Effects` exposes the same `MediatorEff.Send` / `MediatorEff.Publish` for the source generated Mediator library, so effect code does not change when an application moves to Mediator.
 The side effect and handler types used by the effects are in `MediatorEffects`.
 

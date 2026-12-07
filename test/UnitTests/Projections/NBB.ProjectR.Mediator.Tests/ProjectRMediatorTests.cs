@@ -87,15 +87,15 @@ namespace NBB.ProjectR.Mediator.Tests
         {
             //Arrange
             using var host = BuildHost(services => services.AddMediator(options => options.ServiceLifetime = ServiceLifetime.Scoped));
-            await host.StartAsync();
+            await host.StartAsync(TestContext.Current.CancellationToken);
             var contractId = Guid.NewGuid();
             var userId = Guid.NewGuid();
 
             //Act
             using var scope = host.Services.CreateScope();
             var publisher = scope.ServiceProvider.GetRequiredService<IPublisher>();
-            await publisher.Publish(new ContractCreated(contractId, 100));
-            await publisher.Publish((object)new ContractValidated(contractId, userId));
+            await publisher.Publish(new ContractCreated(contractId, 100), TestContext.Current.CancellationToken);
+            await publisher.Publish((object)new ContractValidated(contractId, userId), TestContext.Current.CancellationToken);
             var projection = await scope.ServiceProvider.GetRequiredService<IReadModelStore<ContractProjection.Model>>()
                 .Load(contractId, CancellationToken.None);
 
@@ -105,7 +105,7 @@ namespace NBB.ProjectR.Mediator.Tests
             projection.IsValidated.Should().BeTrue();
             projection.ValidatedByUserId.Should().Be(userId);
             projection.ValidatedByUsername.Should().Be("rpopovici");
-            await host.StopAsync();
+            await host.StopAsync(TestContext.Current.CancellationToken);
         }
 
         [Fact]

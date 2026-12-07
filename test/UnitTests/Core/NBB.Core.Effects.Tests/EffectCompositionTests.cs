@@ -21,7 +21,7 @@ namespace NBB.Core.Effects.Tests
                 .Then(int.Parse);
 
             var interpreter = new Interpreter(Mock.Of<ISideEffectBroker>());
-            var actual = await interpreter.Interpret(effect);
+            var actual = await interpreter.Interpret(effect, TestContext.Current.CancellationToken);
             actual.Should().Be(expected);
         }
 
@@ -37,7 +37,7 @@ namespace NBB.Core.Effects.Tests
                 .Then(Effect.Pure(expected));
 
             var interpreter = new Interpreter(Mock.Of<ISideEffectBroker>());
-            var actual = await interpreter.Interpret(effect);
+            var actual = await interpreter.Interpret(effect, TestContext.Current.CancellationToken);
             actual.Should().Be(expected);
         }
 
@@ -54,7 +54,7 @@ namespace NBB.Core.Effects.Tests
 
             await using var interpreter = Interpreter.CreateDefault(services=> services.AddEffects());
             
-            var actual = await interpreter.Interpret(effect);
+            var actual = await interpreter.Interpret(effect, TestContext.Current.CancellationToken);
             actual.Should().Be(Add1(5)+Double(6));
         }
         

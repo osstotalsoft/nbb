@@ -37,16 +37,11 @@ namespace NBB.Messaging.Host
             {
                 await next();
 
-                _logger.LogInformation(
-                    "Message of type {EventType} processed in {ElapsedMilliseconds} ms.",
-                    context.MessagingEnvelope.Payload.GetType().GetPrettyName(),
-                    stopWatch.ElapsedMilliseconds);
+                _logger.MessageProcessed(context.MessagingEnvelope.Payload.GetType().GetPrettyName(), stopWatch.ElapsedMilliseconds);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
-                    "An unhandled exception has occurred while processing message of type {MessageType}.",
-                    context.MessagingEnvelope.Payload.GetType().GetPrettyName());
+                _logger.MessageProcessingFailed(ex, context.MessagingEnvelope.Payload.GetType().GetPrettyName());
 
                 Activity.Current?.SetException(ex);
                 Activity.Current?.SetStatus(Status.Error);

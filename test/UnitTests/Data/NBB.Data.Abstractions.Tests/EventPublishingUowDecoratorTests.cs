@@ -37,7 +37,7 @@ namespace NBB.Data.Abstractions.Tests
             var sut = new EventPublishingUowDecorator<IEventedEntity>(inner.Object, publisher.Object);
 
             //Act
-            await sut.SaveChangesAsync();
+            await sut.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             //Assert
             published.Should().Equal(event1, event2, event3);

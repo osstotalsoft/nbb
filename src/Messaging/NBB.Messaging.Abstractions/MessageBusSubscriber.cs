@@ -38,7 +38,7 @@ namespace NBB.Messaging.Abstractions
 
             async Task MsgHandler(TransportReceiveContext receiveContext)
             {
-                _logger.LogDebug("Messaging subscriber received message from subject {Subject}", topicName);
+                _logger.MessageReceived(topicName);
 
                 MessagingEnvelope<TMessage> messageEnvelope = null;
                 try
@@ -49,15 +49,13 @@ namespace NBB.Messaging.Abstractions
                             => _messageSerDes.DeserializeMessageEnvelope<TMessage>(messsageBytes, options?.SerDes),
                         TransportReceivedData.PayloadBytesAndHeaders(var payloadBytes, var headers)
                             => new MessagingEnvelope<TMessage>(headers, _messageSerDes.DeserializePayload<TMessage>(payloadBytes, headers, options?.SerDes)),
-                        _ => throw new Exception("Invalid received message data")
                     };
 
                     await handler(messageEnvelope);
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Messaging subscriber encountered an error when handling a message from subject {Subject}.",
-                       topicName);
+                    _logger.MessageHandlingFailed(ex, topicName);
 
                     if (messageEnvelope != null)
                         _deadLetterQueue.Push(messageEnvelope, topicNameWithoutPrefix, ex);

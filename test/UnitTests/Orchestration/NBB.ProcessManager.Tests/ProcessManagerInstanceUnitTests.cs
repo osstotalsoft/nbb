@@ -7,6 +7,7 @@ using NBB.ProcessManager.Runtime;
 using NBB.ProcessManager.Tests.Commands;
 using NBB.ProcessManager.Tests.Events;
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using NBB.Messaging.Effects;
@@ -258,6 +259,37 @@ namespace NBB.ProcessManager.Tests
                     .SetState((@event, data) => data.Data with {IsPaid = true})
                     .Complete();
             }
+        }
+
+        [Fact]
+        public async Task Saved_instance_reloads_from_the_event_store()
+        {
+            var orderId = Guid.NewGuid();
+            var definition = new OrderProcessManager6();
+            var logger = Mock.Of<ILogger<Instance<OrderProcessManagerData>>>();
+            var cancellationToken = TestContext.Current.CancellationToken;
+
+            var instance = new Instance<OrderProcessManagerData>(definition, logger);
+            instance.ProcessEvent(new OrderCreated(orderId, 100, 0, 0));
+            instance.ProcessEvent(new OrderPaymentCreated(orderId, 100, 0, 0));
+
+            // The event store saves each change under its runtime type, so these must be the event records themselves.
+            instance.GetUncommittedChanges().Select(e => e.GetType()).Should().Equal(
+                typeof(ProcessStarted),
+                typeof(EventReceived),
+                typeof(StateUpdated<OrderProcessManagerData>),
+                typeof(EventReceived),
+                typeof(StateUpdated<OrderProcessManagerData>),
+                typeof(ProcessCompleted));
+
+            await _fixture.Repository.Save(instance, cancellationToken);
+            var reloaded = await _fixture.Repository.Get(definition, orderId, cancellationToken);
+
+            reloaded.State.Should().Be(InstanceStates.Completed);
+            reloaded.Data.Should().Be(instance.Data);
+            reloaded.GetStream().Should().Be(instance.GetStream());
+            reloaded.Version.Should().Be(6);
+            reloaded.GetUncommittedChanges().Should().BeEmpty();
         }
 
         [Fact]

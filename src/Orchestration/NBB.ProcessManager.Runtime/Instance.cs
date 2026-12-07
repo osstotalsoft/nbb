@@ -91,59 +91,43 @@ namespace NBB.ProcessManager.Runtime
                 Emit(new ProcessCompleted());
         }
 
-        private void Apply(EventReceived _)
-        {
-            ;
-        }
+        /// <summary>
+        /// The events an instance emits. The switch in <see cref="ApplyChanges"/> must handle every case.
+        /// </summary>
+        private union InstanceEvent(ProcessStarted, EventReceived, StateUpdated<TData>, ProcessCompleted);
 
-        private void Apply(StateUpdated<TData> @event)
+        private void ApplyChanges(InstanceEvent @event, bool isNew)
         {
-            Data = @event.State;
-        }
-
-        private void Apply(ProcessStarted @event)
-        {
-            State = InstanceStates.Started;
-            InstanceId = @event.InstanceId;
-        }
-
-        private void Apply(ProcessCompleted _)
-        {
-            State = InstanceStates.Completed;
-        }
-
-        private void ApplyChanges(object @event, bool isNew)
-        {
-            switch (@event)
+            (State, InstanceId, Data) = @event switch
             {
-                case ProcessStarted processStarted:
-                    Apply(processStarted);
-                    break;
-                case EventReceived eventReceived:
-                    Apply(eventReceived);
-                    break;
-                case StateUpdated<TData> stateUpdated:
-                    Apply(stateUpdated);
-                    break;
-                case ProcessCompleted processCompleted:
-                    Apply(processCompleted);
-                    break;
-                default:
-                    throw new Exception($"Event of type {@event.GetType().GetLongPrettyName()} could not be processed");
-            }
+                ProcessStarted processStarted => (InstanceStates.Started, processStarted.InstanceId, Data),
+                EventReceived => (State, InstanceId, Data),
+                StateUpdated<TData> stateUpdated => (State, InstanceId, stateUpdated.State),
+                ProcessCompleted => (InstanceStates.Completed, InstanceId, Data),
+            };
 
             if (isNew)
             {
-                _changes.Add(@event);
+                // Store the event record, never the union: the event store saves each change under its runtime type.
+                _changes.Add(@event.Value);
             }
             else
                 Version++;
         }
 
-        private void Emit(object @event)
+        private void Emit(InstanceEvent @event)
         {
             ApplyChanges(@event, true);
         }
+
+        private static InstanceEvent FromHistory(object @event) => @event switch
+        {
+            ProcessStarted processStarted => processStarted,
+            EventReceived eventReceived => eventReceived,
+            StateUpdated<TData> stateUpdated => stateUpdated,
+            ProcessCompleted processCompleted => processCompleted,
+            _ => throw new Exception($"Event of type {@event.GetType().GetLongPrettyName()} could not be processed")
+        };
 
         public string GetStreamFor(object identity)
         {
@@ -159,7 +143,7 @@ namespace NBB.ProcessManager.Runtime
         {
             foreach (var @event in events)
             {
-                ApplyChanges(@event, false);
+                ApplyChanges(FromHistory(@event), false);
             }
         }
 

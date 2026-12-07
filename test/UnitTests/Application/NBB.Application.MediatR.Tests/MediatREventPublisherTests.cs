@@ -29,7 +29,7 @@ namespace NBB.Application.MediatR.Tests
             var e2 = new TestEvent(2);
 
             //Act
-            await sut.PublishAsync([e1, new PlainEvent(), e2]);
+            await sut.PublishAsync([e1, new PlainEvent(), e2], TestContext.Current.CancellationToken);
 
             //Assert
             published.Should().Equal(e1, e2);
@@ -47,31 +47,6 @@ namespace NBB.Application.MediatR.Tests
             using var scope = sp.CreateScope();
             scope.ServiceProvider.GetRequiredService<IEventPublisher>().Should().BeOfType<MediatREventPublisher>();
         }
-
-#pragma warning disable CS0618 // MediatorUowDecorator is obsolete, kept for NBB 10 compatibility
-        [Fact]
-        public async Task Obsolete_MediatorUowDecorator_should_publish_notifications_after_save()
-        {
-            //Arrange
-            var calls = new List<string>();
-            var evt = new TestEvent(1);
-            var inner = new Mock<IUow<IEventedEntity>>();
-            inner.Setup(x => x.GetChanges()).Returns([Mock.Of<IEventedEntity>(e => e.GetUncommittedChanges() == new object[] { evt, new PlainEvent() })]);
-            inner.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).Callback(() => calls.Add("save")).Returns(Task.CompletedTask);
-            var mediator = new Mock<IMediator>();
-            mediator.Setup(x => x.Publish(It.IsAny<INotification>(), It.IsAny<CancellationToken>()))
-                .Callback(() => calls.Add("publish"))
-                .Returns(Task.CompletedTask);
-            var sut = new MediatorUowDecorator<IEventedEntity>(inner.Object, mediator.Object);
-
-            //Act
-            await sut.SaveChangesAsync();
-
-            //Assert
-            calls.Should().Equal("save", "publish");
-            mediator.Verify(x => x.Publish<INotification>(evt, It.IsAny<CancellationToken>()), Times.Once);
-        }
-#pragma warning restore CS0618
 
         public record TestEvent(int Id) : INotification;
 

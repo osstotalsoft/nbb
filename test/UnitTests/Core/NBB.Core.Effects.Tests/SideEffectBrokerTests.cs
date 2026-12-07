@@ -21,7 +21,7 @@ namespace NBB.Core.Effects.Tests
             var sut = new SideEffectBroker(container);
 
             //Act
-            var result = await sut.Run<Simple.SideEffect, int>(new Simple.SideEffect(10));
+            var result = await sut.Run<Simple.SideEffect, int>(new Simple.SideEffect(10), TestContext.Current.CancellationToken);
 
             //Assert
             result.Should().Be(10);
@@ -37,7 +37,7 @@ namespace NBB.Core.Effects.Tests
             var sut = new SideEffectBroker(container);
 
             //Act
-            var sideEffectHandlerType = await sut.Run<VoidReturning.SideEffect, Unit>(new VoidReturning.SideEffect());
+            var sideEffectHandlerType = await sut.Run<VoidReturning.SideEffect, Unit>(new VoidReturning.SideEffect(), TestContext.Current.CancellationToken);
 
             //Assert
             sideEffectHandlerType.Should().Be(Unit.Value);
@@ -53,7 +53,7 @@ namespace NBB.Core.Effects.Tests
             var sut = new SideEffectBroker(container);
 
             //Act
-            var sideEffectHandler = await sut.Run<Generic.SideEffect<int>, int>(new Generic.SideEffect<int>());
+            var sideEffectHandler = await sut.Run<Generic.SideEffect<int>, int>(new Generic.SideEffect<int>(), TestContext.Current.CancellationToken);
 
 
             //Assert

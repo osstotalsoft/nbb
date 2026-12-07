@@ -15,7 +15,7 @@ Each service is split into a Web API, a messaging worker and a migrations projec
 [`NBB.MicroServices.AppHost`](./NBB.MicroServices.AppHost) is an [Aspire](https://aspire.dev) AppHost that runs the Contracts, Invoices and Payments services and the orchestration process manager together, with the Aspire dashboard for logs, traces and metrics.
 
 ### Prerequisites
-* [.NET 10 SDK](https://dotnet.microsoft.com/download)
+* [.NET 11 SDK](https://dotnet.microsoft.com/download)
 * [Aspire CLI](https://aspire.dev/get-started/install-cli/)
 * a SQL Server instance; the login must be able to create databases
 * a NATS server with JetStream enabled, with a stream whose subjects cover the sample topics (the topics are prefixed with `Messaging:Env`, which is `DEV` by default):

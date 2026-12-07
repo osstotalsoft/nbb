@@ -27,7 +27,7 @@ namespace NBB.Messaging.Host.Tests.MessagingPipeline
             Task Next() { isNextMiddlewareCalled = true; return Task.CompletedTask; }
 
             //Act
-            await resiliencyMiddleware.Invoke(new MessagingContext(envelope, string.Empty, null),default, Next);
+            await resiliencyMiddleware.Invoke(new MessagingContext(envelope, string.Empty, null), TestContext.Current.CancellationToken, Next);
 
             //Assert
             isNextMiddlewareCalled.Should().BeTrue();

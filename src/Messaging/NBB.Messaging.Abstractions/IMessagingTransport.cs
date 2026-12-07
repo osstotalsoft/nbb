@@ -45,8 +45,10 @@ namespace NBB.Messaging.Abstractions
 
     public record TransportReceiveContext(TransportReceivedData ReceivedData);
 
-    
-    public abstract record TransportReceivedData
+    /// <summary>
+    /// The data a transport received. It is closed: the two nested records are its only cases.
+    /// </summary>
+    public closed record TransportReceivedData
     {
         public record EnvelopeBytes(byte[] Bytes) : TransportReceivedData;
         public record PayloadBytesAndHeaders(byte[] PayloadBytes, IDictionary<string, string> headers) : TransportReceivedData;

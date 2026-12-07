@@ -8,7 +8,6 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <Description>This package contains an event repository built with plain old Ado.Net</Description>
   </PropertyGroup>
 
@@ -33,12 +32,6 @@
     <EmbeddedResource Include="Internal\SqlScripts\CreateDatabaseObjects.sql" />
     <EmbeddedResource Include="Internal\SqlScripts\AppendEventsToStreamExpectedVersionAny.sql" />
     <EmbeddedResource Include="Internal\SqlScripts\AppendEventsToStreamExpectedVersion.sql" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="$(MicrosoftExtensionsPackagesVersion)" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="$(MicrosoftExtensionsPackagesVersion)" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="$(MicrosoftExtensionsPackagesVersion)" />
   </ItemGroup>
 
   <ItemGroup>

@@ -22,6 +22,8 @@ function Exec
     }
 }
 
+$ErrorActionPreference = "Stop"
+
 $artifacts = ".\artifacts"
 
 if(Test-Path $artifacts) { Remove-Item $artifacts -Force -Recurse }
