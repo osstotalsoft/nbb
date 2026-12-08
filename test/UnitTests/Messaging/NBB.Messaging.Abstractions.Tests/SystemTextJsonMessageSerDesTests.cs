@@ -4,6 +4,8 @@
 using System;
 using System.Collections.Generic;
 using System.Dynamic;
+using System.Globalization;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 using FluentAssertions;
@@ -90,6 +92,91 @@ namespace NBB.Messaging.Abstractions.Tests
 
             deserialized.Payload.Should().BeOfType<ExpandoObject>()
                 .Which.Should().ContainKey("Details");
+        }
+
+        private const string UntypedPayload = """
+            {
+              "Text": "something", "Integer": 5, "Negative": -3, "Decimal": 117.5, "WholeDouble": 1.0, "Exponent": 1e3,
+              "Big": 123456789012345678901234, "True": true, "False": false, "Null": null,
+              "Date": "2024-01-01T10:00:00", "UtcDate": "2024-01-01T10:00:00Z", "OffsetDate": "2024-01-01T10:00:00+02:00",
+              "DateOnly": "2024-01-01", "NotADate": "2024-01-01Tsomething",
+              "Nested": { "Price": 23.5, "Empty": {} }, "List": [1, "a", [2, { "Inner": 3 }], null], "EmptyList": []
+            }
+            """;
+
+        /// <summary>
+        /// The value types and values of an untyped payload, nested ones included, to compare the serializers.
+        /// </summary>
+        private static string Describe(object value) =>
+            value switch
+            {
+                null => "null",
+                IDictionary<string, object> properties =>
+                    $"{value.GetType().Name} {{ {string.Join(", ", properties.Select(p => $"{p.Key}: {Describe(p.Value)}"))} }}",
+                List<object> items => $"List [ {string.Join(", ", items.Select(Describe))} ]",
+                DateTime dateTime => $"DateTime({dateTime.Kind}) {dateTime:O}",
+                IFormattable formattable => $"{value.GetType().Name} {formattable.ToString(null, CultureInfo.InvariantCulture)}",
+                _ => $"{value.GetType().Name} {value}"
+            };
+
+        [Fact]
+        public void Should_deserialize_an_untyped_payload_with_the_value_types_newtonsoft_json_gives()
+        {
+            var bytes = Encoding.UTF8.GetBytes(UntypedPayload);
+
+            var expected = new NewtonsoftJsonMessageSerDes(Registry()).DeserializePayload<object>(bytes);
+            var actual = new SystemTextJsonMessageSerDes(Registry()).DeserializePayload<object>(bytes);
+
+            Describe(actual).Should().Be(Describe(expected));
+        }
+
+        [Fact]
+        public void Should_deserialize_an_untyped_envelope_payload_with_the_value_types_newtonsoft_json_gives()
+        {
+            var bytes = Encoding.UTF8.GetBytes($$"""{"Headers": {}, "Payload": {{UntypedPayload}} }""");
+
+            var expected = new NewtonsoftJsonMessageSerDes(Registry()).DeserializeMessageEnvelope<object>(bytes);
+            var actual = new SystemTextJsonMessageSerDes(Registry()).DeserializeMessageEnvelope<object>(bytes);
+
+            Describe(actual.Payload).Should().Be(Describe(expected.Payload));
+        }
+
+        [Fact]
+        public void Should_read_an_untyped_payload_as_dynamic()
+        {
+            var sut = new SystemTextJsonMessageSerDes(Registry());
+
+            dynamic payload = sut.DeserializePayload<object>(Encoding.UTF8.GetBytes(UntypedPayload));
+
+            decimal amount = (decimal)payload.Decimal * payload.Integer;
+            amount.Should().Be(587.5m);
+            ((double)payload.Nested.Price).Should().Be(23.5);
+            ((string)payload.Text).Should().Be("something");
+        }
+
+        [Fact]
+        public void Should_round_trip_an_untyped_payload()
+        {
+            var sut = new SystemTextJsonMessageSerDes(Registry());
+            var original = sut.DeserializePayload<object>(Encoding.UTF8.GetBytes(UntypedPayload));
+
+            var (payloadBytes, _) = sut.SerializePayload(original);
+            var deserialized = sut.DeserializePayload<object>(payloadBytes);
+
+            Describe(deserialized).Should().Be(Describe(original));
+        }
+
+        [Fact]
+        public void Should_write_an_untyped_payload_newtonsoft_json_reads_with_the_same_value_types()
+        {
+            var bytes = Encoding.UTF8.GetBytes(UntypedPayload);
+            var expected = new NewtonsoftJsonMessageSerDes(Registry()).DeserializePayload<object>(bytes);
+            var sut = new SystemTextJsonMessageSerDes(Registry());
+
+            var (payloadBytes, _) = sut.SerializePayload(sut.DeserializePayload<object>(bytes));
+            var actual = new NewtonsoftJsonMessageSerDes(Registry()).DeserializePayload<object>(payloadBytes);
+
+            Describe(actual).Should().Be(Describe(expected));
         }
 
         [Fact]

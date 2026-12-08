@@ -158,12 +158,12 @@ services.AddMessageBus(o => o.UseBackwardCompatibleSerializer = false);
 
 If the message bus is added more than once, the options of every call apply to it.
 
-System.Text.Json does not read everything Newtonsoft.Json does (for example camelCase or string-encoded numbers sent to a PascalCase contract, Newtonsoft.Json attributes, public fields), and when it receives a payload as *object* without a resolved type its *ExpandoObject* holds *JsonElement* values. Turn the flag off only once every service exchanging the messages can read the other's output.
+System.Text.Json does not read everything Newtonsoft.Json does (for example camelCase or string-encoded numbers sent to a PascalCase contract, Newtonsoft.Json attributes, public fields). Turn the flag off only once every service exchanging the messages can read the other's output.
 
 ### Dynamic deserialization
 When the message type is not known (or object) we have the option to deserialize the message payload according to the "message type" header in the envelope. The actual type is determined by scanning assemblies according to the policy in *MessageTypeRegistry*
 
-If we don't use dynamic deserialization in this case the message payload will be deserialized into an *ExpandoObject*
+If we don't use dynamic deserialization in this case the message payload will be deserialized into an *ExpandoObject*. Both serializers give it the same value types, so it can be read as `dynamic`: nested objects are *ExpandoObject*s, arrays are *List&lt;object&gt;*s, integers are *long*s (*BigInteger*s when too large), other numbers are *double*s and ISO 8601 date-time strings are *DateTime*s.
 
 
 ## Message envelope

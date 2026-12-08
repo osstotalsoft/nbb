@@ -9,19 +9,25 @@ using System.Text.Json;
 namespace NBB.Messaging.Abstractions
 {
     /// <summary>
-    /// Serializes messages with System.Text.Json and its default options.
+    /// Serializes messages with System.Text.Json and its default options, plus a converter that reads untyped payloads
+    /// like Newtonsoft.Json does.
     /// Its output is not guaranteed to match what <see cref="NewtonsoftJsonMessageSerDes"/> writes or reads,
     /// so turn it on (<see cref="MessageBusOptions.UseBackwardCompatibleSerializer"/> = false) only when every service
     /// exchanging these messages can read it.
     /// </summary>
     /// <remarks>
     /// A payload received as <see cref="object"/> without a resolved type is deserialized into an
-    /// <see cref="ExpandoObject"/> whose values are <see cref="JsonElement"/>s.
+    /// <see cref="ExpandoObject"/> with the value types <see cref="NewtonsoftJsonMessageSerDes"/> gives it: nested
+    /// <see cref="ExpandoObject"/>s, lists, <see cref="long"/>s, <see cref="double"/>s, strings and date-times.
     /// </remarks>
     public class SystemTextJsonMessageSerDes : IMessageSerDes
     {
         private readonly IMessageTypeRegistry _messageTypeRegistry;
-        private readonly JsonSerializerOptions _jsonSerializerOptions = JsonSerializerOptions.Default;
+        private static readonly JsonSerializerOptions SerializerOptions = new()
+        {
+            Converters = { new SystemTextJsonExpandoObjectConverter() }
+        };
+
 
         public SystemTextJsonMessageSerDes(IMessageTypeRegistry messageTypeRegistry)
         {
@@ -35,7 +41,7 @@ namespace NBB.Messaging.Abstractions
             var messageTypeId = MessageOutputTypeResolver.GetMessageTypeId(metadata);
             var outputType = MessageOutputTypeResolver.Resolve<TMessage>(_messageTypeRegistry, messageTypeId, options);
 
-            return (TMessage)JsonSerializer.Deserialize(payloadBytes, outputType, _jsonSerializerOptions);
+            return (TMessage)JsonSerializer.Deserialize(payloadBytes, outputType, SerializerOptions);
         }
 
         public (byte[] payloadBytes, IDictionary<string, string> additionalMetadata)
@@ -46,14 +52,14 @@ namespace NBB.Messaging.Abstractions
             var additionalMetadata = new Dictionary<string, string> { { MessagingHeaders.MessageType, messageTypeId } };
 
             // The runtime type, not TMessage: an interface or base class would drop the other properties.
-            return (JsonSerializer.SerializeToUtf8Bytes(message, messageType, _jsonSerializerOptions), additionalMetadata);
+            return (JsonSerializer.SerializeToUtf8Bytes(message, messageType, SerializerOptions), additionalMetadata);
         }
 
         public MessagingEnvelope<TMessage> DeserializeMessageEnvelope<TMessage>(byte[] envelopeData,
             MessageSerDesOptions options = null)
         {
             options ??= MessageSerDesOptions.Default;
-            var partialEnvelope = JsonSerializer.Deserialize<PartialEnvelope>(envelopeData, _jsonSerializerOptions)
+            var partialEnvelope = JsonSerializer.Deserialize<PartialEnvelope>(envelopeData, SerializerOptions)
                 ?? throw new JsonException("The message envelope is null");
             var headers = partialEnvelope.Headers
                 ?? throw new JsonException("The message envelope has no headers");
@@ -61,7 +67,7 @@ namespace NBB.Messaging.Abstractions
             var outputType = MessageOutputTypeResolver.Resolve<TMessage>(_messageTypeRegistry, messageTypeId, options);
 
             return new MessagingEnvelope<TMessage>(headers,
-                (TMessage)partialEnvelope.Payload.Deserialize(outputType, _jsonSerializerOptions));
+                (TMessage)partialEnvelope.Payload.Deserialize(outputType, SerializerOptions));
         }
 
         public byte[] SerializeMessageEnvelope(MessagingEnvelope envelope, MessageSerDesOptions options = null)
@@ -70,7 +76,7 @@ namespace NBB.Messaging.Abstractions
             envelope.SetHeader(MessagingHeaders.MessageType, messageTypeId, true);
 
             // As the base record, whose Payload is declared object, so the payload is written with its runtime type.
-            return JsonSerializer.SerializeToUtf8Bytes(envelope, typeof(MessagingEnvelope), _jsonSerializerOptions);
+            return JsonSerializer.SerializeToUtf8Bytes(envelope, typeof(MessagingEnvelope), SerializerOptions);
         }
 
         /// <summary>
