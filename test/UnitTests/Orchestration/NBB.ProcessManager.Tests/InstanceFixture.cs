@@ -28,7 +28,7 @@ namespace NBB.ProcessManager.Tests
 
             Repository = new InstanceDataRepository(
                 new EventStore.EventStore(new InMemoryRepository(), new NewtonsoftJsonEventStoreSerDes(), logger),
-                interpreter, loggerFactory);
+                interpreter, loggerFactory, NewtonsoftJsonInstanceIdentitySerializer.Default);
         }
     }
 }

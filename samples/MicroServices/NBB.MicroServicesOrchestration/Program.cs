@@ -1,6 +1,7 @@
 ﻿// Copyright (c) TotalSoft.
 // This source code is licensed under the MIT license.
 
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NBB.Messaging.Host;
@@ -18,11 +19,19 @@ builder.Services.AddMediator(options =>
     options.GenerateTypesAsInternal = true;
 });
 
-builder.Services.AddMessageBus().AddJetStreamTransport(builder.Configuration);
+// Serialization:UseSystemTextJson switches messages, events and process stream ids from the backward compatible
+// Newtonsoft.Json serializers to System.Text.Json
+var useSystemTextJson = builder.Configuration.GetValue<bool>("Serialization:UseSystemTextJson");
+builder.Services
+    .AddMessageBus(o => o.UseBackwardCompatibleSerializer = !useSystemTextJson)
+    .AddJetStreamTransport(builder.Configuration);
 
 builder.Services.AddEventStore(es =>
 {
-    es.UseNewtownsoftJson();
+    if (useSystemTextJson)
+        es.UseSystemTextJson();
+    else
+        es.UseNewtownsoftJson();
     es.UseAdoNetEventRepository(o => o.FromConfiguration());
 });
 
@@ -49,7 +58,7 @@ builder.Services.AddMessagingHost(
     ));
 
 builder.Services
-    .AddProcessManager(Assembly.GetEntryAssembly())
+    .AddProcessManager(o => o.UseBackwardCompatibleInstanceIdentitySerializer = !useSystemTextJson, Assembly.GetEntryAssembly())
     .AddProcessManagerMediatorHandlers();
 
 var host = builder.Build();

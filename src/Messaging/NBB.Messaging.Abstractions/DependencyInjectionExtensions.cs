@@ -11,18 +11,31 @@ namespace Microsoft.Extensions.DependencyInjection
     public static class DependencyInjectionExtensions
     {
         public static IServiceCollection AddMessageBus(this IServiceCollection services)
+            => services.AddMessageBus(null);
+
+        /// <summary>
+        /// Adds the message bus, with the <see cref="MessageBusOptions"/> set by <paramref name="configure"/>.
+        /// When the message bus is already added, <paramref name="configure"/> changes the options it was added with.
+        /// </summary>
+        public static IServiceCollection AddMessageBus(this IServiceCollection services, Action<MessageBusOptions> configure)
         {
             // a second call would register undecorated publisher and subscriber services again
-            if (services.Any(d => d.ServiceType == typeof(MessageBusMarker)))
+            var addedOptions = services
+                .FirstOrDefault(d => d.ServiceType == typeof(MessageBusOptions))?.ImplementationInstance as MessageBusOptions;
+            if (addedOptions != null)
             {
+                configure?.Invoke(addedOptions);
                 return services;
             }
 
-            services.AddSingleton<MessageBusMarker>();
+            var options = new MessageBusOptions();
+            configure?.Invoke(options);
+
+            services.AddSingleton(options);
             services.AddSingleton<IMessageBusPublisher, MessageBusPublisher>();
             services.AddSingleton<IMessageBusSubscriber, MessageBusSubscriber>();
             services.AddSingleton<ITopicRegistry, DefaultTopicRegistry>();
-            services.AddSingleton<IMessageSerDes, NewtonsoftJsonMessageSerDes>();
+            services.AddSingleton<IMessageSerDes>(serviceProvider => CreateMessageSerDes(serviceProvider, options));
             services.AddSingleton<IMessageTypeRegistry, DefaultMessageTypeRegistry>();
             services.AddSingleton<IMessageBus, MessageBus>();
             services.AddSingleton<IDeadLetterQueue, DefaultDeadLetterQueue>();
@@ -57,6 +70,16 @@ namespace Microsoft.Extensions.DependencyInjection
             return services;
         }
 
+        // Read when the serializer is first resolved, so a later AddMessageBus call can still change the flag.
+        private static IMessageSerDes CreateMessageSerDes(IServiceProvider serviceProvider, MessageBusOptions options)
+        {
+            var messageTypeRegistry = serviceProvider.GetRequiredService<IMessageTypeRegistry>();
+
+            return options.UseBackwardCompatibleSerializer
+                ? new NewtonsoftJsonMessageSerDes(messageTypeRegistry)
+                : new SystemTextJsonMessageSerDes(messageTypeRegistry);
+        }
+
         private static void ApplyDeferredConfigurations(IServiceCollection services)
         {
             var deferred = services
@@ -69,7 +92,5 @@ namespace Microsoft.Extensions.DependencyInjection
                 ((MessageBusServicesConfiguration)descriptor.ImplementationInstance).Configure(services);
             }
         }
-
-        private sealed class MessageBusMarker;
     }
 }

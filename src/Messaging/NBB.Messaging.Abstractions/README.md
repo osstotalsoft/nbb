@@ -148,7 +148,17 @@ The default topic resolution policy (based on a topic name):
 ## Message serialization / deserialization
 Serialization and deserialization is performed by a service that implements the interface *IMessageSerDes*. There is a default implementation that is automatically registered in the DI container when registering the MessageBus, but it can also be replaced with a custom implementation.
 
-The default implementation uses JSON serialization for messages.
+The default implementation uses JSON serialization for messages, with one of two serializers chosen by *MessageBusOptions.UseBackwardCompatibleSerializer*, a backward compatibility flag that is on by default:
+* `true` (default) - *NewtonsoftJsonMessageSerDes*, Newtonsoft.Json, the format older NBB versions read and write
+* `false` - *SystemTextJsonMessageSerDes*, System.Text.Json with its default options
+
+```csharp
+services.AddMessageBus(o => o.UseBackwardCompatibleSerializer = false);
+```
+
+If the message bus is added more than once, the options of every call apply to it.
+
+System.Text.Json does not read everything Newtonsoft.Json does (for example camelCase or string-encoded numbers sent to a PascalCase contract, Newtonsoft.Json attributes, public fields), and when it receives a payload as *object* without a resolved type its *ExpandoObject* holds *JsonElement* values. Turn the flag off only once every service exchanging the messages can read the other's output.
 
 ### Dynamic deserialization
 When the message type is not known (or object) we have the option to deserialize the message payload according to the "message type" header in the envelope. The actual type is determined by scanning assemblies according to the policy in *MessageTypeRegistry*

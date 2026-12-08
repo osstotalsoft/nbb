@@ -35,6 +35,13 @@ The AppHost takes two connection strings and passes them to the services:
 ### Choosing the Invoices implementation
 By default the AppHost runs the C# Invoices service. Set `Invoices:UseFSharp` to `true` in the AppHost [`appsettings.json`](./NBB.MicroServices.AppHost/appsettings.json) (or start it with the `Invoices__UseFSharp=true` environment variable) to run [`NBB.Invoices.FSharp`](./NBB.Invoices.FSharp#readme) instead. It is a drop-in replacement: same API, same messages and the same database, so the rest of the services and the end-to-end flow work unchanged.
 
+### Choosing the JSON serializer
+By default the services serialize messages, event store events and process manager stream ids with the backward compatible Newtonsoft.Json serializers. Set `Serialization:UseSystemTextJson` to `true` in the AppHost [`appsettings.json`](./NBB.MicroServices.AppHost/appsettings.json) to switch every service to System.Text.Json, or set `Serialization:Services:{resource name}:UseSystemTextJson` to switch some services only and run a mixed platform, like one where not all services are upgraded:
+```
+aspire start -- --Serialization:Services:orchestration:UseSystemTextJson=true --Serialization:Services:invoices-worker:UseSystemTextJson=true
+```
+The F# Invoices service always uses Newtonsoft.Json.
+
 ### Running
 From the `samples/MicroServices` folder:
 ```

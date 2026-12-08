@@ -2,6 +2,7 @@
 // This source code is licensed under the MIT license.
 
 using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NBB.Correlation.AspNet;
@@ -12,7 +13,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 
 builder.Services.AddControllers();
-builder.Services.AddMessageBus().AddJetStreamTransport(builder.Configuration);
+// Serialization:UseSystemTextJson switches messages, events and process stream ids from the backward compatible
+// Newtonsoft.Json serializers to System.Text.Json
+var useSystemTextJson = builder.Configuration.GetValue<bool>("Serialization:UseSystemTextJson");
+builder.Services
+    .AddMessageBus(o => o.UseBackwardCompatibleSerializer = !useSystemTextJson)
+    .AddJetStreamTransport(builder.Configuration);
 builder.Services.AddInvoicesReadDataAccess();
 
 var app = builder.Build();

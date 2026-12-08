@@ -37,6 +37,23 @@ services.AddEventStore(b =>
 });
 ```
 
+### JSON serialization
+
+Choose the serializer of events and snapshots when registering the event store:
+* `UseNewtownsoftJson(params JsonConverter[])` - *NewtonsoftJsonEventStoreSerDes*, Newtonsoft.Json, as in older NBB versions
+* `UseSystemTextJson(Action<JsonSerializerOptions>)` - *SystemTextJsonEventStoreSerDes*, System.Text.Json with its default options, changed by the optional action
+
+```csharp
+services.AddEventStore(b =>
+{
+    // the System.Text.Json counterpart of SingleValueObjectConverter, writing the same JSON
+    b.UseSystemTextJson(o => o.Converters.Add(new SystemTextJsonSingleValueObjectConverter()));
+    b.UseAdoNetEventRepository(o => o.FromConfiguration());
+});
+```
+
+Stored events and snapshots keep the format they were written in, so switch a store written with Newtonsoft.Json only once System.Text.Json has been verified to read its events and snapshots: it does not read everything Newtonsoft.Json does (for example constructor parameters that match no property, Newtonsoft.Json attributes, public fields, or numbers stored as strings).
+
 When using `FromConfiguration`, the connection string used by the ADO.net repository is configured in section *EventStore.NBB.ConnectionString*
 
 ```json

@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using NBB.Core.Effects;
 using Microsoft.Extensions.Logging;
 using NBB.Core.Abstractions;
-using Newtonsoft.Json;
+using NBB.ProcessManager.Runtime.Persistence;
 
 namespace NBB.ProcessManager.Runtime
 {
@@ -17,6 +17,7 @@ namespace NBB.ProcessManager.Runtime
     {
         private readonly IDefinition<TData> _definition;
         private readonly ILogger<Instance<TData>> _logger;
+        private readonly IInstanceIdentitySerializer _identitySerializer;
 
         public TData Data { get; private set; }
         public InstanceStates State { get; private set; }
@@ -25,14 +26,18 @@ namespace NBB.ProcessManager.Runtime
         private readonly List<object> _changes = new();
         private Effect<Unit> _effect = Effect.Pure();
         public int Version { get; internal set; }
+        private string _stream;
 
         public IEnumerable<object> GetUncommittedChanges() => _changes;
         public Effect<Unit> GetUncommittedEffect() => _effect;
 
-        public Instance(IDefinition<TData> definition, ILogger<Instance<TData>> logger)
+        /// <param name="identitySerializer">Serializes the identity into the stream id.</param>
+        public Instance(IDefinition<TData> definition, ILogger<Instance<TData>> logger,
+            IInstanceIdentitySerializer identitySerializer)
         {
             _definition = definition;
             _logger = logger;
+            _identitySerializer = identitySerializer ?? throw new ArgumentNullException(nameof(identitySerializer));
             Data = new TData();
         }
 
@@ -131,12 +136,23 @@ namespace NBB.ProcessManager.Runtime
 
         public string GetStreamFor(object identity)
         {
-            return $"{_definition.GetType().FullName}:{Data.GetType().FullName}:{JsonConvert.SerializeObject(identity)}";
+            return $"{_definition.GetType().FullName}:{Data.GetType().FullName}:{_identitySerializer.Serialize(identity)}";
         }
 
+        /// <summary>
+        /// The stream of this instance. For an instance loaded from the event store it is the stream it was loaded from,
+        /// not one built from the <see cref="InstanceId"/> read back from <see cref="ProcessStarted"/>:
+        /// that value is whatever the event store serializer makes of an object (a string, a JObject, a JsonElement),
+        /// so its JSON can differ from the identity's.
+        /// </summary>
         public string GetStream()
         {
-            return GetStreamFor(InstanceId);
+            return _stream ?? GetStreamFor(InstanceId);
+        }
+
+        internal void SetStream(string stream)
+        {
+            _stream = stream;
         }
 
         public void LoadFromHistory(IEnumerable<object> events)

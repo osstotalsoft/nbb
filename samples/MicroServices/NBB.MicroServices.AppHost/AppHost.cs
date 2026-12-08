@@ -21,6 +21,7 @@ var contractsMigrations = builder.AddDotnetProject("contracts-migrations", "../N
 builder.AddDotnetProject("contracts-api", "../NBB.Contracts/NBB.Contracts.Api/NBB.Contracts.Api.csproj")
     .WithReference(contractsDb, connectionName: "DefaultConnection")
     .WithJetStream(jetstream)
+    .WithSerialization()
     .WithHttpHealthCheck("/health")
     .WaitForCompletion(contractsMigrations);
 
@@ -28,6 +29,7 @@ builder.AddDotnetProject("contracts-worker", "../NBB.Contracts/NBB.Contracts.Wor
     .WithReference(contractsDb, connectionName: "DefaultConnection")
     .WithEnvironment("EventStore__NBB__ConnectionString", contractsDb)
     .WithJetStream(jetstream)
+    .WithSerialization()
     .WaitForCompletion(contractsMigrations);
 
 // Invoices
@@ -46,6 +48,7 @@ var invoicesApi = useFSharpInvoices
 invoicesApi
     .WithReference(invoicesDb, connectionName: "DefaultConnection")
     .WithJetStream(jetstream)
+    .WithSerialization()
     .WithHttpHealthCheck("/health")
     .WaitForCompletion(invoicesMigrations);
 
@@ -57,6 +60,7 @@ invoicesWorker
     .WithReference(invoicesDb, connectionName: "DefaultConnection")
     .WithEnvironment("EventStore__NBB__ConnectionString", invoicesDb)
     .WithJetStream(jetstream)
+    .WithSerialization()
     .WaitForCompletion(invoicesMigrations);
 
 // Payments
@@ -67,6 +71,7 @@ var paymentsMigrations = builder.AddDotnetProject("payments-migrations", "../NBB
 builder.AddDotnetProject("payments-api", "../NBB.Payments/NBB.Payments.Api/NBB.Payments.Api.csproj")
     .WithReference(paymentsDb, connectionName: "DefaultConnection")
     .WithJetStream(jetstream)
+    .WithSerialization()
     .WithHttpHealthCheck("/health")
     .WaitForCompletion(paymentsMigrations);
 
@@ -74,12 +79,14 @@ builder.AddDotnetProject("payments-worker", "../NBB.Payments/NBB.Payments.Worker
     .WithReference(paymentsDb, connectionName: "DefaultConnection")
     .WithEnvironment("EventStore__NBB__ConnectionString", paymentsDb)
     .WithJetStream(jetstream)
+    .WithSerialization()
     .WaitForCompletion(paymentsMigrations);
 
 // Orchestration: the process manager keeps its event store in the Invoices database
 builder.AddDotnetProject("orchestration", "../NBB.MicroServicesOrchestration/NBB.MicroServicesOrchestration.csproj")
     .WithEnvironment("EventStore__NBB__ConnectionString", invoicesDb)
     .WithJetStream(jetstream)
+    .WithSerialization()
     .WaitForCompletion(invoicesMigrations);
 
 builder.Build().Run();
