@@ -32,9 +32,9 @@ namespace Microsoft.Extensions.DependencyInjection
             services.AddProcessManagerDefinition(assemblies);
             services.AddScoped<ProcessExecutionCoordinator>();
             services.AddScoped<IInstanceDataRepository, InstanceDataRepository>();
-            services.AddSingleton<IInstanceIdentitySerializer>(options.UseBackwardCompatibleInstanceIdentitySerializer
-                ? NewtonsoftJsonInstanceIdentitySerializer.Default
-                : SystemTextJsonInstanceIdentitySerializer.Default);
+            services.AddSingleton<IInstanceIdentitySerializer>(options.UsesSystemTextInstanceIdentitySerializer
+                ? SystemTextJsonInstanceIdentitySerializer.Default
+                : NewtonsoftJsonInstanceIdentitySerializer.Default);
             services.AddEffects();
             services.AddTimeoutEffects();
             services.AddMessagingEffects();

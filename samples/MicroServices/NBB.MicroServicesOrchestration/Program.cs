@@ -23,7 +23,7 @@ builder.Services.AddMediator(options =>
 // Newtonsoft.Json serializers to System.Text.Json
 var useSystemTextJson = builder.Configuration.GetValue<bool>("Serialization:UseSystemTextJson");
 builder.Services
-    .AddMessageBus(o => o.UseBackwardCompatibleSerializer = !useSystemTextJson)
+    .AddMessageBus(o => { if (useSystemTextJson) o.UseSystemTextSerializer(); })
     .AddJetStreamTransport(builder.Configuration);
 
 builder.Services.AddEventStore(es =>
@@ -58,7 +58,7 @@ builder.Services.AddMessagingHost(
     ));
 
 builder.Services
-    .AddProcessManager(o => o.UseBackwardCompatibleInstanceIdentitySerializer = !useSystemTextJson, Assembly.GetEntryAssembly())
+    .AddProcessManager(o => { if (useSystemTextJson) o.UseSystemTextInstanceIdentitySerializer(); }, Assembly.GetEntryAssembly())
     .AddProcessManagerMediatorHandlers();
 
 var host = builder.Build();

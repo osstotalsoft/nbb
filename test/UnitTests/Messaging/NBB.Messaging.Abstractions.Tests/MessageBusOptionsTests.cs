@@ -26,7 +26,7 @@ namespace NBB.Messaging.Abstractions.Tests
         }
 
         [Fact]
-        public void Should_use_newtonsoft_json_when_the_options_leave_the_flag_on()
+        public void Should_use_newtonsoft_json_when_the_options_do_not_switch_the_serializer()
         {
             var services = new ServiceCollection();
             services.AddMessageBus(_ => { });
@@ -35,29 +35,29 @@ namespace NBB.Messaging.Abstractions.Tests
         }
 
         [Fact]
-        public void Should_use_system_text_json_when_the_backward_compatibility_flag_is_off()
+        public void Should_use_system_text_json_when_the_options_switch_the_serializer()
         {
             var services = new ServiceCollection();
-            services.AddMessageBus(o => o.UseBackwardCompatibleSerializer = false);
+            services.AddMessageBus(o => o.UseSystemTextSerializer());
 
             ResolveMessageSerDes(services).Should().BeOfType<SystemTextJsonMessageSerDes>();
         }
 
         [Fact]
-        public void Should_apply_the_flag_given_when_the_message_bus_is_added_again()
+        public void Should_switch_the_serializer_when_the_message_bus_is_added_again()
         {
             var services = new ServiceCollection();
             services.AddMessageBus();
-            services.AddMessageBus(o => o.UseBackwardCompatibleSerializer = false);
+            services.AddMessageBus(o => o.UseSystemTextSerializer());
 
             ResolveMessageSerDes(services).Should().BeOfType<SystemTextJsonMessageSerDes>();
         }
 
         [Fact]
-        public void Should_keep_the_flag_when_the_message_bus_is_added_again_without_options()
+        public void Should_keep_the_serializer_when_the_message_bus_is_added_again_without_options()
         {
             var services = new ServiceCollection();
-            services.AddMessageBus(o => o.UseBackwardCompatibleSerializer = false);
+            services.AddMessageBus(o => o.UseSystemTextSerializer());
             services.AddMessageBus();
 
             ResolveMessageSerDes(services).Should().BeOfType<SystemTextJsonMessageSerDes>();

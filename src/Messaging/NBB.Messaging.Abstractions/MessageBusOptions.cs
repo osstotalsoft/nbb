@@ -9,11 +9,12 @@ namespace NBB.Messaging.Abstractions
     public class MessageBusOptions
     {
         /// <summary>
-        /// Backward compatibility flag, true by default: messages are serialized with Newtonsoft.Json
-        /// (<see cref="NewtonsoftJsonMessageSerDes"/>), as in older NBB versions.
-        /// Set it to false to use System.Text.Json (<see cref="SystemTextJsonMessageSerDes"/>) with its default options,
-        /// once every service exchanging these messages can read its output.
+        /// Serializes messages with System.Text.Json (<see cref="SystemTextJsonMessageSerDes"/>) and its default options.
+        /// Unless this is called, messages are serialized with Newtonsoft.Json (<see cref="NewtonsoftJsonMessageSerDes"/>),
+        /// as in older NBB versions. Call it only once every service exchanging these messages can read its output.
         /// </summary>
-        public bool UseBackwardCompatibleSerializer { get; set; } = true;
+        public void UseSystemTextSerializer() => UsesSystemTextSerializer = true;
+
+        internal bool UsesSystemTextSerializer { get; private set; }
     }
 }

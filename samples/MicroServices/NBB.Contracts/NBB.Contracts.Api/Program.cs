@@ -25,14 +25,14 @@ var transport = builder.Configuration.GetValue("Messaging:Transport", "JetStream
 if (transport.Equals("JetStream", StringComparison.InvariantCultureIgnoreCase))
 {
     builder.Services
-        .AddMessageBus(o => o.UseBackwardCompatibleSerializer = !useSystemTextJson)
+        .AddMessageBus(o => { if (useSystemTextJson) o.UseSystemTextSerializer(); })
         .AddJetStreamTransport(builder.Configuration)
         .UseTopicResolutionBackwardCompatibility(builder.Configuration);
 }
 else if (transport.Equals("Rusi", StringComparison.InvariantCultureIgnoreCase))
 {
     builder.Services
-        .AddMessageBus(o => o.UseBackwardCompatibleSerializer = !useSystemTextJson)
+        .AddMessageBus(o => { if (useSystemTextJson) o.UseSystemTextSerializer(); })
         .AddRusiTransport(builder.Configuration)
         .UseTopicResolutionBackwardCompatibility(builder.Configuration);
 }

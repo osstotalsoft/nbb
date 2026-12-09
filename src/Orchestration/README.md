@@ -22,12 +22,12 @@ Timeout messages are published directly to the message bus.
 ## Persistence and serialization
 Process instances are event sourced: they are stored through the event store registered with `AddEventStore`, so they are serialized with the serializer chosen there (`UseNewtownsoftJson` or `UseSystemTextJson`).
 
-Each instance has its own stream, `{definition type}:{data type}:{identity}`, where the identity (what the definition's correlation returns) is serialized by an *IInstanceIdentitySerializer*, chosen by *ProcessManagerOptions.UseBackwardCompatibleInstanceIdentitySerializer*, a backward compatibility flag that is on by default:
-* `true` (default) - *NewtonsoftJsonInstanceIdentitySerializer*, Newtonsoft.Json, the stream ids of older NBB versions
-* `false` - *SystemTextJsonInstanceIdentitySerializer*, System.Text.Json with its default options
+Each instance has its own stream, `{definition type}:{data type}:{identity}`, where the identity (what the definition's correlation returns) is serialized by an *IInstanceIdentitySerializer*, one of:
+* by default - *NewtonsoftJsonInstanceIdentitySerializer*, Newtonsoft.Json, the stream ids of older NBB versions
+* when *ProcessManagerOptions.UseSystemTextInstanceIdentitySerializer()* is called - *SystemTextJsonInstanceIdentitySerializer*, System.Text.Json with its default options
 
 ```csharp
-services.AddProcessManager(o => o.UseBackwardCompatibleInstanceIdentitySerializer = false, typeof(OrderProcessManager).Assembly);
+services.AddProcessManager(o => o.UseSystemTextInstanceIdentitySerializer(), typeof(OrderProcessManager).Assembly);
 ```
 
 The two write the same stream ids for Guid, integer and plain ASCII string identities, and different ones for strings with escaped characters (non-ASCII, `+ < > & '`) and for decimals and doubles (`10` instead of `10.0`). An instance started under such an identity is not found after switching, so switch only when no such instance is still running. The identity serializer and the event store serializer are independent: either can be switched without the other.

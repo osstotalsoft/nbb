@@ -17,7 +17,7 @@ builder.Services.AddControllers();
 // Newtonsoft.Json serializers to System.Text.Json
 var useSystemTextJson = builder.Configuration.GetValue<bool>("Serialization:UseSystemTextJson");
 builder.Services
-    .AddMessageBus(o => o.UseBackwardCompatibleSerializer = !useSystemTextJson)
+    .AddMessageBus(o => { if (useSystemTextJson) o.UseSystemTextSerializer(); })
     .AddJetStreamTransport(builder.Configuration);
 builder.Services.AddInvoicesReadDataAccess();
 

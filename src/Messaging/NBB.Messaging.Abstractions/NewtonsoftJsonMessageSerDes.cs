@@ -10,7 +10,7 @@ namespace NBB.Messaging.Abstractions
 {
     /// <summary>
     /// Serializes messages with Newtonsoft.Json, the format older NBB versions use.
-    /// It is the default; see <see cref="MessageBusOptions.UseBackwardCompatibleSerializer"/>.
+    /// It is the default, unless <see cref="MessageBusOptions.UseSystemTextSerializer"/> is called.
     /// </summary>
     public class NewtonsoftJsonMessageSerDes : IMessageSerDes
     {

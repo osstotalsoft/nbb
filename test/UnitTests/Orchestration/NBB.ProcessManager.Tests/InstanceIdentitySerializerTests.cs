@@ -98,10 +98,10 @@ namespace NBB.ProcessManager.Tests
         }
 
         [Fact]
-        public void Registers_system_text_json_when_the_backward_compatibility_flag_is_off()
+        public void Registers_system_text_json_when_the_options_switch_the_serializer()
         {
             var services = new ServiceCollection();
-            services.AddProcessManager(o => o.UseBackwardCompatibleInstanceIdentitySerializer = false,
+            services.AddProcessManager(o => o.UseSystemTextInstanceIdentitySerializer(),
                 typeof(InstanceIdentitySerializerTests).Assembly);
 
             using var serviceProvider = services.BuildServiceProvider();
@@ -111,7 +111,7 @@ namespace NBB.ProcessManager.Tests
         }
 
         [Fact]
-        public void Registers_newtonsoft_json_when_the_options_leave_the_flag_on()
+        public void Registers_newtonsoft_json_when_the_options_do_not_switch_the_serializer()
         {
             var services = new ServiceCollection();
             services.AddProcessManager(_ => { }, typeof(InstanceIdentitySerializerTests).Assembly);

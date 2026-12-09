@@ -12,7 +12,7 @@ namespace NBB.Messaging.Abstractions
     /// Serializes messages with System.Text.Json and its default options, plus a converter that reads untyped payloads
     /// like Newtonsoft.Json does.
     /// Its output is not guaranteed to match what <see cref="NewtonsoftJsonMessageSerDes"/> writes or reads,
-    /// so turn it on (<see cref="MessageBusOptions.UseBackwardCompatibleSerializer"/> = false) only when every service
+    /// so turn it on (<see cref="MessageBusOptions.UseSystemTextSerializer"/>) only when every service
     /// exchanging these messages can read it.
     /// </summary>
     /// <remarks>

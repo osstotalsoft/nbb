@@ -70,14 +70,14 @@ namespace Microsoft.Extensions.DependencyInjection
             return services;
         }
 
-        // Read when the serializer is first resolved, so a later AddMessageBus call can still change the flag.
+        // Read when the serializer is first resolved, so a later AddMessageBus call can still switch the serializer.
         private static IMessageSerDes CreateMessageSerDes(IServiceProvider serviceProvider, MessageBusOptions options)
         {
             var messageTypeRegistry = serviceProvider.GetRequiredService<IMessageTypeRegistry>();
 
-            return options.UseBackwardCompatibleSerializer
-                ? new NewtonsoftJsonMessageSerDes(messageTypeRegistry)
-                : new SystemTextJsonMessageSerDes(messageTypeRegistry);
+            return options.UsesSystemTextSerializer
+                ? new SystemTextJsonMessageSerDes(messageTypeRegistry)
+                : new NewtonsoftJsonMessageSerDes(messageTypeRegistry);
         }
 
         private static void ApplyDeferredConfigurations(IServiceCollection services)
