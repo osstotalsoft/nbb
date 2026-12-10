@@ -31,7 +31,8 @@ namespace NBB.Messaging.Abstractions
             {
                 var payload = new
                 {
-                    ExceptionType = ex.GetType(),
+                    // The name Newtonsoft.Json wrote for the type; System.Text.Json does not serialize System.Type
+                    ExceptionType = ex.GetType().AssemblyQualifiedName,
                     ErrorMessage = ex.Message,
                     ex.StackTrace,
                     ex.Source,
@@ -92,7 +93,7 @@ namespace NBB.Messaging.Abstractions
             var envelopeString = Encoding.UTF8.GetString(messageData);
             var payload = new
             {
-                ExceptionType = ex.GetType(),
+                ExceptionType = ex.GetType().AssemblyQualifiedName,
                 Data = envelopeString,
                 ErrorMessage = ex.Message,
                 ex.StackTrace,

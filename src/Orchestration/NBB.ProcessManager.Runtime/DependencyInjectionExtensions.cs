@@ -17,10 +17,24 @@ namespace Microsoft.Extensions.DependencyInjection
     public static class DependencyInjectionExtensions
     {
         public static IServiceCollection AddProcessManager(this IServiceCollection services, params Assembly[] assemblies)
+            => services.AddProcessManager(null, assemblies);
+
+        /// <summary>
+        /// Adds the process manager runtime and the definitions found in <paramref name="assemblies"/>,
+        /// with the <see cref="ProcessManagerOptions"/> set by <paramref name="configure"/>.
+        /// </summary>
+        public static IServiceCollection AddProcessManager(this IServiceCollection services,
+            Action<ProcessManagerOptions> configure, params Assembly[] assemblies)
         {
+            var options = new ProcessManagerOptions();
+            configure?.Invoke(options);
+
             services.AddProcessManagerDefinition(assemblies);
             services.AddScoped<ProcessExecutionCoordinator>();
             services.AddScoped<IInstanceDataRepository, InstanceDataRepository>();
+            services.AddSingleton<IInstanceIdentitySerializer>(options.UsesSystemTextInstanceIdentitySerializer
+                ? SystemTextJsonInstanceIdentitySerializer.Default
+                : NewtonsoftJsonInstanceIdentitySerializer.Default);
             services.AddEffects();
             services.AddTimeoutEffects();
             services.AddMessagingEffects();

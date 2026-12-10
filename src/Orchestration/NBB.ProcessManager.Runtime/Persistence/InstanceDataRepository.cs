@@ -17,12 +17,15 @@ namespace NBB.ProcessManager.Runtime.Persistence
         private readonly IEventStore _eventStore;
         private readonly IInterpreter _interpreter;
         private readonly ILoggerFactory _loggerFactory;
+        private readonly IInstanceIdentitySerializer _identitySerializer;
 
-        public InstanceDataRepository(IEventStore eventStore, IInterpreter interpreter, ILoggerFactory loggerFactory)
+        public InstanceDataRepository(IEventStore eventStore, IInterpreter interpreter, ILoggerFactory loggerFactory,
+            IInstanceIdentitySerializer identitySerializer)
         {
             _eventStore = eventStore;
             _interpreter = interpreter;
             _loggerFactory = loggerFactory;
+            _identitySerializer = identitySerializer ?? throw new ArgumentNullException(nameof(identitySerializer));
         }
 
         public async Task Save<TData>(Instance<TData> instance, CancellationToken cancellationToken = default)
@@ -41,8 +44,9 @@ namespace NBB.ProcessManager.Runtime.Persistence
         public async Task<Instance<TData>> Get<TData>(IDefinition<TData> definition, object identity, CancellationToken cancellationToken = default)
             where TData:  IEquatable<TData>, new()
         {
-            var instance = new Instance<TData>(definition, _loggerFactory.CreateLogger<Instance<TData>>());
+            var instance = new Instance<TData>(definition, _loggerFactory.CreateLogger<Instance<TData>>(), _identitySerializer);
             var streamId = instance.GetStreamFor(identity);
+            instance.SetStream(streamId);
             var events = await _eventStore.GetEventsFromStreamAsync(streamId, instance.Version + 1, cancellationToken);
             if (events.Any())
                 instance.LoadFromHistory(events);

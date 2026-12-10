@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -46,6 +47,22 @@ namespace NBB.Messaging.Abstractions.Tests
                 Topic, new Exception("handler failed"));
 
             await ShouldPublishToErrorTopic();
+        }
+
+        [Fact]
+        public async Task Should_publish_a_payload_system_text_json_can_serialize()
+        {
+            var envelope = new MessagingEnvelope(new Dictionary<string, string>(), new { Value = 1 });
+
+            _sut.Push(envelope, Topic, new InvalidOperationException("handler failed"));
+
+            var (message, _) = await _publisher.Published.WaitAsync(TimeSpan.FromSeconds(5),
+                TestContext.Current.CancellationToken);
+            var serDes = new SystemTextJsonMessageSerDes(Mock.Of<IMessageTypeRegistry>(x => x.GetTypeId(It.IsAny<Type>()) == "DeadLetter"));
+            var json = Encoding.UTF8.GetString(serDes.SerializeMessageEnvelope(new MessagingEnvelope(new Dictionary<string, string>(), message)));
+
+            // The same value Newtonsoft.Json writes for a System.Type
+            json.Should().Contain(JsonSerializer.Serialize(typeof(InvalidOperationException).AssemblyQualifiedName));
         }
 
         private async Task ShouldPublishToErrorTopic()

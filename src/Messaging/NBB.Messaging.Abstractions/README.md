@@ -148,12 +148,22 @@ The default topic resolution policy (based on a topic name):
 ## Message serialization / deserialization
 Serialization and deserialization is performed by a service that implements the interface *IMessageSerDes*. There is a default implementation that is automatically registered in the DI container when registering the MessageBus, but it can also be replaced with a custom implementation.
 
-The default implementation uses JSON serialization for messages.
+The default implementation uses JSON serialization for messages, with one of two serializers:
+* by default - *NewtonsoftJsonMessageSerDes*, Newtonsoft.Json, the format older NBB versions read and write
+* when *MessageBusOptions.UseSystemTextSerializer()* is called - *SystemTextJsonMessageSerDes*, System.Text.Json with its default options
+
+```csharp
+services.AddMessageBus(o => o.UseSystemTextSerializer());
+```
+
+If the message bus is added more than once, the options of every call apply to it.
+
+System.Text.Json does not read everything Newtonsoft.Json does (for example camelCase or string-encoded numbers sent to a PascalCase contract, Newtonsoft.Json attributes, public fields). Switch to it only once every service exchanging the messages can read the other's output.
 
 ### Dynamic deserialization
 When the message type is not known (or object) we have the option to deserialize the message payload according to the "message type" header in the envelope. The actual type is determined by scanning assemblies according to the policy in *MessageTypeRegistry*
 
-If we don't use dynamic deserialization in this case the message payload will be deserialized into an *ExpandoObject*
+If we don't use dynamic deserialization in this case the message payload will be deserialized into an *ExpandoObject*. Both serializers give it the same value types, so it can be read as `dynamic`: nested objects are *ExpandoObject*s, arrays are *List&lt;object&gt;*s, integers are *long*s (*BigInteger*s when too large), other numbers are *double*s and ISO 8601 date-time strings are *DateTime*s.
 
 
 ## Message envelope

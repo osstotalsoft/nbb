@@ -1,6 +1,7 @@
 ﻿// Copyright (c) TotalSoft.
 // This source code is licensed under the MIT license.
 
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NBB.Core.Abstractions;
@@ -19,11 +20,19 @@ builder.Services
     .AddMediator(options => options.ServiceLifetime = ServiceLifetime.Scoped)
     .AddMediatorIntegration();
 
-builder.Services.AddMessageBus().AddJetStreamTransport(builder.Configuration);
+// Serialization:UseSystemTextJson switches messages, events and process stream ids from the backward compatible
+// Newtonsoft.Json serializers to System.Text.Json
+var useSystemTextJson = builder.Configuration.GetValue<bool>("Serialization:UseSystemTextJson");
+builder.Services
+    .AddMessageBus(o => { if (useSystemTextJson) o.UseSystemTextSerializer(); })
+    .AddJetStreamTransport(builder.Configuration);
 builder.Services.AddPaymentsWriteDataAccess();
 builder.Services.AddEventStore(es =>
 {
-    es.UseNewtownsoftJson(new SingleValueObjectConverter());
+    if (useSystemTextJson)
+        es.UseSystemTextJson(o => o.Converters.Add(new SystemTextJsonSingleValueObjectConverter()));
+    else
+        es.UseNewtownsoftJson(new SingleValueObjectConverter());
     es.UseAdoNetEventRepository(opts => opts.FromConfiguration());
 });
 

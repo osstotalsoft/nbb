@@ -18,18 +18,21 @@ builder.Services.AddControllers();
 builder.Services.AddSwaggerGen(c => c.SwaggerDoc("v1", new OpenApiInfo { Title = "Contracts API", Version = "v1" }));
 builder.Services.AddHttpContextAccessor();
 
+// Serialization:UseSystemTextJson switches messages, events and process stream ids from the backward compatible
+// Newtonsoft.Json serializers to System.Text.Json
+var useSystemTextJson = builder.Configuration.GetValue<bool>("Serialization:UseSystemTextJson");
 var transport = builder.Configuration.GetValue("Messaging:Transport", "JetStream");
 if (transport.Equals("JetStream", StringComparison.InvariantCultureIgnoreCase))
 {
     builder.Services
-        .AddMessageBus()
+        .AddMessageBus(o => { if (useSystemTextJson) o.UseSystemTextSerializer(); })
         .AddJetStreamTransport(builder.Configuration)
         .UseTopicResolutionBackwardCompatibility(builder.Configuration);
 }
 else if (transport.Equals("Rusi", StringComparison.InvariantCultureIgnoreCase))
 {
     builder.Services
-        .AddMessageBus()
+        .AddMessageBus(o => { if (useSystemTextJson) o.UseSystemTextSerializer(); })
         .AddRusiTransport(builder.Configuration)
         .UseTopicResolutionBackwardCompatibility(builder.Configuration);
 }

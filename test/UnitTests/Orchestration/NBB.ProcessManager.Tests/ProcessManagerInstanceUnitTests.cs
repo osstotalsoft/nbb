@@ -16,6 +16,7 @@ using Xunit;
 using Moq;
 using Microsoft.Extensions.Logging;
 using NBB.ProcessManager.Runtime.Events;
+using NBB.ProcessManager.Runtime.Persistence;
 
 namespace NBB.ProcessManager.Tests
 {
@@ -35,7 +36,7 @@ namespace NBB.ProcessManager.Tests
             var definition = new OrderProcessManager3();
             var logger = Mock.Of<ILogger<Instance<OrderProcessManagerData>>>();
 
-            var instance = new Instance<OrderProcessManagerData>(definition, logger);
+            var instance = new Instance<OrderProcessManagerData>(definition, logger, NewtonsoftJsonInstanceIdentitySerializer.Default);
             var identitySelector =
                 ((IDefinition<OrderProcessManagerData>) definition).GetCorrelationFilter<OrderCreated>();
             if (identitySelector != null)
@@ -52,7 +53,7 @@ namespace NBB.ProcessManager.Tests
             var definition = new OrderProcessManagerNoCorrelation();
             var logger = Mock.Of<ILogger<Instance<OrderProcessManagerData>>>();
 
-            var instance = new Instance<OrderProcessManagerData>(definition, logger);
+            var instance = new Instance<OrderProcessManagerData>(definition, logger, NewtonsoftJsonInstanceIdentitySerializer.Default);
             Action act = () => instance.ProcessEvent(@event);
             act.Should().Throw<Exception>();
         }
@@ -79,7 +80,7 @@ namespace NBB.ProcessManager.Tests
             var definition = new OrderProcessManager2();
             var logger = Mock.Of<ILogger<Instance<OrderProcessManagerData>>>();
 
-            var instance = new Instance<OrderProcessManagerData>(definition, logger);
+            var instance = new Instance<OrderProcessManagerData>(definition, logger, NewtonsoftJsonInstanceIdentitySerializer.Default);
             instance.ProcessEvent(@event);
             instance.Data.Amount.Should().Be(100);
         }
@@ -103,7 +104,7 @@ namespace NBB.ProcessManager.Tests
             var definition = new OrderProcessManager3();
             var logger = Mock.Of<ILogger<Instance<OrderProcessManagerData>>>();
 
-            var instance = new Instance<OrderProcessManagerData>(definition, logger);
+            var instance = new Instance<OrderProcessManagerData>(definition, logger, NewtonsoftJsonInstanceIdentitySerializer.Default);
             instance.ProcessEvent(orderCreated);
             instance.Data.Amount.Should().Be(100);
 
@@ -148,7 +149,7 @@ namespace NBB.ProcessManager.Tests
             var definition = new OrderProcessManager4();
             var logger = Mock.Of<ILogger<Instance<OrderProcessManagerData>>>();
 
-            var instance = new Instance<OrderProcessManagerData>(definition, logger);
+            var instance = new Instance<OrderProcessManagerData>(definition, logger, NewtonsoftJsonInstanceIdentitySerializer.Default);
             instance.ProcessEvent(orderCreated);
             instance.State.Should().Be(InstanceStates.NotStarted);
         }
@@ -172,7 +173,7 @@ namespace NBB.ProcessManager.Tests
             var definition = new OrderProcessManager5();
             var logger = Mock.Of<ILogger<Instance<OrderProcessManagerData>>>();
 
-            var instance = new Instance<OrderProcessManagerData>(definition, logger);
+            var instance = new Instance<OrderProcessManagerData>(definition, logger, NewtonsoftJsonInstanceIdentitySerializer.Default);
             instance.ProcessEvent(orderCreated);
             instance.State.Should().Be(InstanceStates.Started);
             instance.Data.IsPaid.Should().Be(true);
@@ -228,7 +229,7 @@ namespace NBB.ProcessManager.Tests
             var definition = new OrderProcessManager6();
             var logger = Mock.Of<ILogger<Instance<OrderProcessManagerData>>>();
 
-            var instance = new Instance<OrderProcessManagerData>(definition, logger);
+            var instance = new Instance<OrderProcessManagerData>(definition, logger, NewtonsoftJsonInstanceIdentitySerializer.Default);
             instance.ProcessEvent(orderCreated);
             instance.ProcessEvent(orderCompleted);
             instance.State.Should().Be(InstanceStates.Completed);
@@ -269,7 +270,7 @@ namespace NBB.ProcessManager.Tests
             var logger = Mock.Of<ILogger<Instance<OrderProcessManagerData>>>();
             var cancellationToken = TestContext.Current.CancellationToken;
 
-            var instance = new Instance<OrderProcessManagerData>(definition, logger);
+            var instance = new Instance<OrderProcessManagerData>(definition, logger, NewtonsoftJsonInstanceIdentitySerializer.Default);
             instance.ProcessEvent(new OrderCreated(orderId, 100, 0, 0));
             instance.ProcessEvent(new OrderPaymentCreated(orderId, 100, 0, 0));
 
@@ -301,7 +302,7 @@ namespace NBB.ProcessManager.Tests
             var definition = new OrderProcessManager7();
             var logger = Mock.Of<ILogger<Instance<OrderProcessManagerData>>>();
 
-            var instance = new Instance<OrderProcessManagerData>(definition, logger);
+            var instance = new Instance<OrderProcessManagerData>(definition, logger, NewtonsoftJsonInstanceIdentitySerializer.Default);
             instance.ProcessEvent(orderCreated);
             instance.ProcessEvent(orderShipped);
             instance.State.Should().Be(InstanceStates.Started);
@@ -333,7 +334,7 @@ namespace NBB.ProcessManager.Tests
             var definition = new ObsoleteProcessManager();
             var logger = Mock.Of<ILogger<Instance<OrderProcessManagerData>>>();
 
-            var instance = new Instance<OrderProcessManagerData>(definition, logger);
+            var instance = new Instance<OrderProcessManagerData>(definition, logger, NewtonsoftJsonInstanceIdentitySerializer.Default);
             instance.ProcessEvent(@event);
 
             instance.State.Should().Be(InstanceStates.NotStarted);
@@ -351,7 +352,7 @@ namespace NBB.ProcessManager.Tests
             var definition = new ObsoleteProcessManager();
             var logger = Mock.Of<ILogger<Instance<OrderProcessManagerData>>>();
 
-            var instance = new Instance<OrderProcessManagerData>(definition, logger);
+            var instance = new Instance<OrderProcessManagerData>(definition, logger, NewtonsoftJsonInstanceIdentitySerializer.Default);
             instance.LoadFromHistory(new[] { new ProcessStarted(@event.OrderId) });
             instance.ProcessEvent(@event);
             instance.MarkChangesAsCommitted();
