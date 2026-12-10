@@ -150,7 +150,7 @@ Serialization and deserialization is performed by a service that implements the 
 
 The default implementation uses JSON serialization for messages, with one of two serializers:
 * by default - *NewtonsoftJsonMessageSerDes*, Newtonsoft.Json, the format older NBB versions read and write
-* when *MessageBusOptions.UseSystemTextSerializer()* is called - *SystemTextJsonMessageSerDes*, System.Text.Json with its default options
+* when *MessageBusOptions.UseSystemTextSerializer()* is called - *SystemTextJsonMessageSerDes*, System.Text.Json; it writes property names as declared and, like Newtonsoft.Json, reads them case-insensitively and reads numbers written as strings
 
 ```csharp
 services.AddMessageBus(o => o.UseSystemTextSerializer());
@@ -158,7 +158,7 @@ services.AddMessageBus(o => o.UseSystemTextSerializer());
 
 If the message bus is added more than once, the options of every call apply to it.
 
-System.Text.Json does not read everything Newtonsoft.Json does (for example camelCase or string-encoded numbers sent to a PascalCase contract, Newtonsoft.Json attributes, public fields). Switch to it only once every service exchanging the messages can read the other's output.
+So *SystemTextJsonMessageSerDes* reads camelCase messages, such as the envelopes @totalsoft/message-bus (Node.js) writes, into PascalCase contracts. It still does not read or write everything Newtonsoft.Json does (for example Newtonsoft.Json attributes, public fields, enum names, non-ISO 8601 dates, Newtonsoft.Json's *JObject* and *JToken* payloads). Switch to it only once every service exchanging the messages can read the other's output.
 
 ### Dynamic deserialization
 When the message type is not known (or object) we have the option to deserialize the message payload according to the "message type" header in the envelope. The actual type is determined by scanning assemblies according to the policy in *MessageTypeRegistry*

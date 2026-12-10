@@ -191,6 +191,42 @@ namespace NBB.Messaging.Abstractions.Tests
         }
 
         [Fact]
+        public void Should_read_an_envelope_with_camel_case_names()
+        {
+            // As @totalsoft/message-bus (Node.js) writes it
+            var bytes = Encoding.UTF8.GetBytes("""
+                {"payload": {"contractId": 11232, "partnerId": 1122312, "details": "something"}, "headers": {"nbb-source": "portal"}}
+                """);
+
+            var deserialized = new SystemTextJsonMessageSerDes(Registry()).DeserializeMessageEnvelope<TestMessage>(bytes);
+
+            deserialized.Payload.Should().Be(new TestMessage(11232, 1122312, "something"));
+            deserialized.Headers.Should().ContainKey(MessagingHeaders.Source).WhoseValue.Should().Be("portal");
+        }
+
+        [Fact]
+        public void Should_read_a_payload_with_camel_case_names()
+        {
+            var bytes = Encoding.UTF8.GetBytes("""{"contractId": 11232, "partnerId": 1122312, "details": "something"}""");
+
+            var deserialized = new SystemTextJsonMessageSerDes(Registry()).DeserializePayload<TestMessage>(bytes);
+
+            deserialized.Should().Be(new TestMessage(11232, 1122312, "something"));
+        }
+
+        [Fact]
+        public void Should_read_numbers_written_as_strings()
+        {
+            var bytes = Encoding.UTF8.GetBytes("""
+                {"Headers": {}, "Payload": {"ContractId": "11232", "PartnerId": "1122312", "Details": "something"}}
+                """);
+
+            var deserialized = new SystemTextJsonMessageSerDes(Registry()).DeserializeMessageEnvelope<TestMessage>(bytes);
+
+            deserialized.Payload.Should().Be(new TestMessage(11232, 1122312, "something"));
+        }
+
+        [Fact]
         public void Should_write_an_envelope_newtonsoft_json_reads()
         {
             var bytes = new SystemTextJsonMessageSerDes(Registry()).SerializeMessageEnvelope(
