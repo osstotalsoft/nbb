@@ -5,12 +5,15 @@ using System;
 using System.Collections.Generic;
 using System.Dynamic;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace NBB.Messaging.Abstractions
 {
     /// <summary>
-    /// Serializes messages with System.Text.Json and its default options, plus a converter that reads untyped payloads
-    /// like Newtonsoft.Json does.
+    /// Serializes messages with System.Text.Json. It writes property names as declared (PascalCase for .NET contracts)
+    /// and, like Newtonsoft.Json, reads them case-insensitively and reads numbers written as strings, so it accepts
+    /// camelCase messages, such as the envelopes @totalsoft/message-bus (Node.js) writes. A converter reads untyped
+    /// payloads like Newtonsoft.Json does.
     /// Its output is not guaranteed to match what <see cref="NewtonsoftJsonMessageSerDes"/> writes or reads,
     /// so turn it on (<see cref="MessageBusOptions.UseSystemTextSerializer"/>) only when every service
     /// exchanging these messages can read it.
@@ -23,8 +26,12 @@ namespace NBB.Messaging.Abstractions
     public class SystemTextJsonMessageSerDes : IMessageSerDes
     {
         private readonly IMessageTypeRegistry _messageTypeRegistry;
+        // Read like Newtonsoft.Json: other publishers write camelCase or string-encoded numbers, which a case-sensitive,
+        // strict reader would leave unset or reject.
         private static readonly JsonSerializerOptions SerializerOptions = new()
         {
+            PropertyNameCaseInsensitive = true,
+            NumberHandling = JsonNumberHandling.AllowReadingFromString,
             Converters = { new SystemTextJsonExpandoObjectConverter() }
         };
 

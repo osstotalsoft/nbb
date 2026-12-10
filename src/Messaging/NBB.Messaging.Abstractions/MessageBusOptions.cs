@@ -9,7 +9,8 @@ namespace NBB.Messaging.Abstractions
     public class MessageBusOptions
     {
         /// <summary>
-        /// Serializes messages with System.Text.Json (<see cref="SystemTextJsonMessageSerDes"/>) and its default options.
+        /// Serializes messages with System.Text.Json (<see cref="SystemTextJsonMessageSerDes"/>), which reads property names
+        /// case-insensitively and numbers written as strings, like Newtonsoft.Json.
         /// Unless this is called, messages are serialized with Newtonsoft.Json (<see cref="NewtonsoftJsonMessageSerDes"/>),
         /// as in older NBB versions. Call it only once every service exchanging these messages can read its output.
         /// </summary>
