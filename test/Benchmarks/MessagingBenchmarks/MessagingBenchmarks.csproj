@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Compares message serialization across NBB releases:
+      net10.0: NBB 10 (Newtonsoft.Json serializer)
+      net11.0: NBB 11 (Newtonsoft.Json and System.Text.Json serializers)
+    Both use the published packages: NBB 10's package dependencies have the same ids as this repository's projects,
+    so NuGet would replace them with the projects if this project referenced the source.
+    Run one framework at a time (see ReadMe.md).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <Nbb10Version>10.3.1</Nbb10Version>
+    <Nbb11Version>11.0.3</Nbb11Version>
+  </PropertyGroup>
+
+  <!-- Runtime async needs the .NET 11 runtime. -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <Features>$(Features.Replace('runtime-async=on', ''))</Features>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" Version="$(BenchmarkDotNetPackageVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="NBB.Messaging.Abstractions" Version="$(Nbb10Version)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <PackageReference Include="NBB.Messaging.Abstractions" Version="$(Nbb11Version)" />
+  </ItemGroup>
+
+</Project>

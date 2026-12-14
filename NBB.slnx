@@ -196,6 +196,7 @@
   <Folder Name="/test/Benchmarks/">
     <Project Path="test/Benchmarks/EffectsBenchmarks/EffectsBenchmarks/EffectsBenchmarks.fsproj" />
     <Project Path="test/Benchmarks/EventStoreBenchmarks/EventStoreBenchmarks.csproj" />
+    <Project Path="test/Benchmarks/MessagingBenchmarks/MessagingBenchmarks.csproj" />
   </Folder>
   <Folder Name="/test/Integration/">
     <Project Path="test/Integration/NBB.EventStore.IntegrationTests/NBB.EventStore.IntegrationTests.csproj" />
