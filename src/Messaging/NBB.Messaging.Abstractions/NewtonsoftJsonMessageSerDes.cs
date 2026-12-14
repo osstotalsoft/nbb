@@ -3,8 +3,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Text;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 
 namespace NBB.Messaging.Abstractions
 {
@@ -12,6 +12,11 @@ namespace NBB.Messaging.Abstractions
     /// Serializes messages with Newtonsoft.Json, the format older NBB versions use.
     /// It is the default, unless <see cref="MessageBusOptions.UseSystemTextSerializer"/> is called.
     /// </summary>
+    /// <remarks>
+    /// The payload is read straight into its output type, not through a <c>JObject</c>: a <c>JObject</c> holds
+    /// numbers as <see cref="double"/>s, so <see cref="decimal"/> properties would lose precision (on .NET 11 even
+    /// 1234.56 would arrive as 1234.5599999999999454303178936).
+    /// </remarks>
     public class NewtonsoftJsonMessageSerDes : IMessageSerDes
     {
         private readonly IMessageTypeRegistry _messageTypeRegistry;
@@ -25,11 +30,10 @@ namespace NBB.Messaging.Abstractions
             MessageSerDesOptions options = null)
         {
             options ??= MessageSerDesOptions.Default;
-            var payload = Deserialize<JObject>(payloadBytes);
             var messageTypeId = MessageOutputTypeResolver.GetMessageTypeId(metadata);
             var outputType = ResolveOutputType<TMessage>(messageTypeId, options);
 
-            return (TMessage)payload.ToObject(outputType);
+            return (TMessage)Deserialize(payloadBytes, outputType);
         }
 
         public (byte[] payloadBytes, IDictionary<string, string> additionalMetadata)
@@ -45,12 +49,14 @@ namespace NBB.Messaging.Abstractions
             MessageSerDesOptions options = null)
         {
             options ??= MessageSerDesOptions.Default;
-            var partialEnvelope = Deserialize<MessagingEnvelope<JObject>>(envelopeData);
-            var messageTypeId = partialEnvelope.GetMessageTypeId();
+            // The headers say what type the payload is, so they are read first and the envelope again with that type.
+            var headers = ((EnvelopeHeaders)Deserialize(envelopeData, typeof(EnvelopeHeaders))).Headers;
+            var messageTypeId = MessageOutputTypeResolver.GetMessageTypeId(headers);
             var outputType = ResolveOutputType<TMessage>(messageTypeId, options);
+            var envelope = (MessagingEnvelope)Deserialize(envelopeData,
+                typeof(MessagingEnvelope<>).MakeGenericType(outputType));
 
-            return new MessagingEnvelope<TMessage>(partialEnvelope.Headers,
-                (TMessage)partialEnvelope.Payload.ToObject(outputType));
+            return new MessagingEnvelope<TMessage>(envelope.Headers, (TMessage)envelope.Payload);
         }
 
         public byte[] SerializeMessageEnvelope(MessagingEnvelope envelope, MessageSerDesOptions options = null)
@@ -63,12 +69,8 @@ namespace NBB.Messaging.Abstractions
         private Type ResolveOutputType<TMessage>(string messageTypeId, MessageSerDesOptions options) =>
             MessageOutputTypeResolver.Resolve<TMessage>(_messageTypeRegistry, messageTypeId, options);
 
-        private T Deserialize<T>(byte[] data)
-        {
-            var envelopeString = System.Text.Encoding.UTF8.GetString(data);
-
-            return JsonConvert.DeserializeObject<T>(envelopeString);
-        }
+        private static object Deserialize(byte[] data, Type type) =>
+            JsonConvert.DeserializeObject(Encoding.UTF8.GetString(data), type);
 
         private byte[] Serialize<T>(T message)
         {
@@ -77,7 +79,15 @@ namespace NBB.Messaging.Abstractions
                 ReferenceLoopHandling = ReferenceLoopHandling.Ignore
             });
 
-            return System.Text.Encoding.UTF8.GetBytes(json);
+            return Encoding.UTF8.GetBytes(json);
+        }
+
+        /// <summary>
+        /// The envelope without its payload, which is skipped.
+        /// </summary>
+        private sealed class EnvelopeHeaders
+        {
+            public Dictionary<string, string> Headers { get; set; }
         }
     }
 }
