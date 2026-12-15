@@ -4,7 +4,7 @@
 		<MediatRPackageVersion>12.5.0</MediatRPackageVersion>
 		<MediatorPackageVersion>3.0.2</MediatorPackageVersion>
 		<ScrutorPackageVersion>7.0.0</ScrutorPackageVersion>
-		<BenchmarkDotNetPackageVersion>0.15.8</BenchmarkDotNetPackageVersion>
+		<BenchmarkDotNetPackageVersion>0.16.0-preview.2</BenchmarkDotNetPackageVersion>
 		<MoqPackageVersion>4.21.0</MoqPackageVersion>
 		<XunitPackageVersion>4.0.3</XunitPackageVersion>
 		<XunitRunnerVisualStudioPackageVersion>4.0.1</XunitRunnerVisualStudioPackageVersion>
